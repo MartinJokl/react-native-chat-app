@@ -11,11 +11,9 @@ export default function RootLayout() {
         headerStyle: {
           backgroundColor: colors.bg,
         },
-        headerTintColor:colors.text
+        headerTintColor:colors.text,
+        headerShown: false
       }}
-    >
-      <Stack.Screen name="(tabs)" options={{headerShown: false}} />
-      <Stack.Screen name="chat/[id]" options={({ route }: { route: any }) => ({ title: route.params?.id })} />
-    </Stack>
+    />
   );
 }

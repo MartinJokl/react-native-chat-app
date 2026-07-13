@@ -1,12 +1,11 @@
-import { globalStyles } from "@/styles/global";
+import ContactHeader from "@/components/ContactHeader";
 import { useLocalSearchParams } from "expo-router";
-import { Text } from "react-native";
 
 
 export default function Chat() {
   const { id } = useLocalSearchParams();
 
   return (
-    <Text style={globalStyles.text}>{id}</Text>
-  )
+    <ContactHeader chatId={Number(id)} />
+  );
 }
