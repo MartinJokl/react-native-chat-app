@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { username } from "better-auth/plugins"
+import { expo } from "@better-auth/expo";
 import db from "../db/db.ts";
 
 export const auth = betterAuth({
@@ -11,6 +12,13 @@ export const auth = betterAuth({
     enabled: true,
   }, 
   plugins: [
-    username()
+    username(),
+    expo()
+  ],
+  trustedOrigins: [
+    "chat://",
+
+    // Development mode - Expo's exp:// scheme with local IP ranges
+    ...(process.env.NODE_ENV === "development" ? ["exp://"] : [])  // Trust all Expo URLs (prefix matching)
   ]
 });
