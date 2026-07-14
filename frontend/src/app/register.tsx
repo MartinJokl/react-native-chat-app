@@ -1,6 +1,7 @@
 import { useFeedbackText } from "@/hooks/useFeedbackText";
 import { colors, globalStyles } from "@/styles/global";
 import { authClient } from "@/utils/auth-client";
+import { validateAll } from "@/utils/validate";
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -17,41 +18,12 @@ export default function RegisterPage() {
 
   const [feedbackText, showFeedbackText] = useFeedbackText();
 
-  function validateData(): boolean {
-    if (username.length < 3) {
-      showFeedbackText("Username is too short.");
-      return false;
-    }
-    if (username.length > 30) {
-      showFeedbackText("Username is too long.");
-      return false;
-    }
-
-    if (!email.includes("@")) { // TODO: improve
-      showFeedbackText("Email is invalid.");
-      return false;
-    }
-
-    if (displayname.length === 0){
-      showFeedbackText("Enter a display name.");
-      return false;
-    }
-
-    if (password.length < 8){
-      showFeedbackText("Password is too short.");
-      return false;
-    }
-    if (password.length > 128){
-      showFeedbackText("Password is too long.");
-      return false;
-    }
-
-    return true;
-  }
-
   async function login() {
-    if (!validateData())
+    const validationMsg = validateAll(username, email, displayname, password);
+    if (validationMsg) {
+      showFeedbackText(validationMsg);
       return;
+    }
 
     const { error } = await authClient.signUp.email({
       email,

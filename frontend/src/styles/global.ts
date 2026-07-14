@@ -79,5 +79,13 @@ export const globalStyles = StyleSheet.create({
     fontSize: 18,
     color: colors.mutedText,
     textDecorationLine: 'underline',
+  },
+  horizontalWrapper: {
+    display: 'flex',
+    flexDirection: 'row',
+    gap: 8
+  },
+  grow: {
+    flexGrow: 1
   }
 });
