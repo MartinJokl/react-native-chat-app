@@ -1,0 +1,1 @@
+ALTER TABLE "request" ADD CONSTRAINT "request_sender_reciever_unique" UNIQUE("sender","reciever");

@@ -1,4 +1,4 @@
-import { boolean, integer, pgTable, serial, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, serial, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema.ts";
 
 export const request = pgTable("request", {
@@ -7,7 +7,9 @@ export const request = pgTable("request", {
   reciever: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
   message: text().notNull().default(""),
   createdAt: timestamp().defaultNow().notNull(),
-});
+}, (t) => [
+  unique().on(t.sender, t.reciever)
+]);
 
 
 export const contact = pgTable("contact", {

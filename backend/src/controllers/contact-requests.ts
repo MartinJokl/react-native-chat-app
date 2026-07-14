@@ -29,15 +29,19 @@ export async function createContactRequest(req: Request<{}, {}, ContactRequestRe
 
   const recieverId = response[0].id;
   if (recieverId === user.id)
-    throw new BadRequestError("You can not send add yourself to your contacts");
+    throw new BadRequestError("You can not add yourself to your contacts");
 
-  await db
-    .insert(request)
-    .values({
-      sender: user.id,
-      reciever: recieverId,
-      message
-    });
+  try {
+    await db
+      .insert(request)
+      .values({
+        sender: user.id,
+        reciever: recieverId,
+        message
+      });
+  } catch {
+    throw new BadRequestError("You already sent a request to this person");
+  }
 
   return res.status(204).send();
 }
