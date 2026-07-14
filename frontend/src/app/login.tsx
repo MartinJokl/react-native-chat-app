@@ -59,6 +59,7 @@ export default function LoginPage() {
           onChangeText={setUsernameOrEmail}
           value={usernameOrEmail}
           textContentType="username"
+          keyboardType="email-address"
         />
 
         <Text style={globalStyles.text}>Password:</Text>

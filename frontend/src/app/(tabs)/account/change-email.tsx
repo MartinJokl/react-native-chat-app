@@ -44,6 +44,7 @@ export default function ChangeEmail() {
           onChangeText={setEmail}
           value={email}
           textContentType="emailAddress"
+          keyboardType="email-address"
         />
 
         <View style={globalStyles.horizontalWrapper}>

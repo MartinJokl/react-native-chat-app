@@ -63,6 +63,7 @@ export default function RegisterPage() {
           onChangeText={setEmail}
           value={email}
           textContentType="emailAddress"
+          keyboardType="email-address"
         />
 
         <Text style={globalStyles.text}>Display name:</Text>
