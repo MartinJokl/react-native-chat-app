@@ -5,6 +5,12 @@ import { expo } from "@better-auth/expo";
 import db from "../db/db.ts";
 
 export const auth = betterAuth({
+  user: {
+    changeEmail: {
+      enabled: true,
+      updateEmailWithoutVerification: true
+    }
+  },
   database: drizzleAdapter(db, {
     provider: "pg",
   }),
