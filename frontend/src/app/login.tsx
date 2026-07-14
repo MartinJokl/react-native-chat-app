@@ -8,7 +8,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 
 export default function LoginPage() {
-  const [username, setUsername] = useState('');
+  const [usernameOrEmail, setUsernameOrEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const [feedbackText, showFeedbackText] = useFeedbackText();
@@ -19,8 +19,26 @@ export default function LoginPage() {
   } 
 
   async function login() {
+    if (usernameOrEmail.includes("@"))
+      loginEmail();
+    else 
+      loginUsername();
+  }
+
+  async function loginEmail() {
+    const { error } = await authClient.signIn.email({
+      email: usernameOrEmail,
+      password
+    });
+    if (error) {
+      showFeedbackText(error.message ?? "Login failed");
+      return;
+    }
+  }
+
+  async function loginUsername() {
     const { error } = await authClient.signIn.username({
-      username,
+      username: usernameOrEmail,
       password
     });
     if (error) {
@@ -38,8 +56,8 @@ export default function LoginPage() {
         <TextInput 
           style={globalStyles.input}
           placeholderTextColor={colors.mutedText}
-          onChangeText={setUsername}
-          value={username}
+          onChangeText={setUsernameOrEmail}
+          value={usernameOrEmail}
           textContentType="username"
         />
 
