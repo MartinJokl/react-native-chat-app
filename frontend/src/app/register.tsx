@@ -2,15 +2,13 @@ import { useFeedbackText } from "@/hooks/useFeedbackText";
 import { colors, globalStyles } from "@/styles/global";
 import { authClient } from "@/utils/auth-client";
 import { validateAll } from "@/utils/validate";
-import { Link, useRouter } from "expo-router";
+import { Link, Redirect } from "expo-router";
 import { useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 
 export default function RegisterPage() {
-  const router = useRouter();
-
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [displayname, setDisplayname] = useState('');
@@ -18,6 +16,11 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const [feedbackText, showFeedbackText] = useFeedbackText();
+
+  const { data: session } = authClient.useSession();
+  if (session !== null) {
+    return <Redirect href="/" />;
+  } 
 
   async function login() {
     const validationMsg = validateAll(username, email, displayname, password, confirmPassword);
@@ -36,7 +39,6 @@ export default function RegisterPage() {
       showFeedbackText(error.message ?? "Login failed");
       return;
     }
-    router.replace("/(tabs)");
   }
 
   return (
