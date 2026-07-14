@@ -35,7 +35,7 @@ export default function ChangePassword() {
       showFeedbackText(error.message ?? "Changing username failed");
       return;
     }
-    router.replace("/(tabs)/account");
+    router.back();
   }
 
   return (

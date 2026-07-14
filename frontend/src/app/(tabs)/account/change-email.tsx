@@ -30,7 +30,7 @@ export default function ChangeEmail() {
       showFeedbackText(error.error?.message ?? "Changing E-mail failed");
       return;
     }
-    router.replace("/(tabs)/account");
+    router.back();
   }
 
   return (

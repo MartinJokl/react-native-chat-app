@@ -30,7 +30,7 @@ export default function ChangeUsername() {
       showFeedbackText(error.error?.message ?? "Changing username failed");
       return;
     }
-    router.replace("/(tabs)/account");
+    router.back();
   }
 
   return (

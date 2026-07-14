@@ -30,7 +30,7 @@ export default function ChangeDisplayname() {
       showFeedbackText(error.error?.message ?? "Changing display name failed");
       return;
     }
-    router.replace("/(tabs)/account");
+    router.back();
   }
 
   return (
