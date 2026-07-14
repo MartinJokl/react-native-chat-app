@@ -23,7 +23,7 @@ const contacts = [
 export default function Index() {
   const { data: session } = authClient.useSession();
   if (session === null) {
-    return <Redirect href="/account/login" />;
+    return <Redirect href="/login" />;
   }
 
   return (

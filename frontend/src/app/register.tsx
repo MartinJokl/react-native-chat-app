@@ -115,7 +115,7 @@ export default function RegisterPage() {
         <Text style={[globalStyles.feedbackText, {color: feedbackText.color}]}>{feedbackText.text}</Text>
 
         <Text style={[globalStyles.text, { textAlign: 'center' }]}>
-          Do you have an account? <Link style={globalStyles.link} href="/account/login">Login</Link>
+          Do you have an account? <Link style={globalStyles.link} href="/login">Login</Link>
         </Text>
       </View>
     </SafeAreaView>
