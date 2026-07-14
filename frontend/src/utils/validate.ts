@@ -20,7 +20,10 @@ export function validateDisplayname(displayname: string): string | undefined {
   }
 }
 
-export function validatePassword(password: string): string | undefined {
+export function validatePassword(password: string, confirmPassword: string): string | undefined {
+  if (password !== confirmPassword) {
+    return "Password and confirm password do not match."
+  }
   if (password.length < 8) {
     return "Password is too short.";
   }
@@ -29,11 +32,11 @@ export function validatePassword(password: string): string | undefined {
   }
 }
 
-export function validateAll(username: string, email: string, displayname: string, password: string): string | undefined {
-  const usernameMsg = validatePassword(username);
-  const emailMsg = validatePassword(email);
-  const displaynameMsg = validatePassword(displayname);
-  const passwordMsg = validatePassword(password);
+export function validateAll(username: string, email: string, displayname: string, password: string, confirmPassword: string): string | undefined {
+  const usernameMsg = validateUsername(username);
+  const emailMsg = validateEmail(email);
+  const displaynameMsg = validateDisplayname(displayname);
+  const passwordMsg = validatePassword(password, confirmPassword);
 
   if (usernameMsg) return usernameMsg;
   if (emailMsg) return emailMsg;

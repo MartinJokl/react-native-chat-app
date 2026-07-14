@@ -15,11 +15,12 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [displayname, setDisplayname] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   const [feedbackText, showFeedbackText] = useFeedbackText();
 
   async function login() {
-    const validationMsg = validateAll(username, email, displayname, password);
+    const validationMsg = validateAll(username, email, displayname, password, confirmPassword);
     if (validationMsg) {
       showFeedbackText(validationMsg);
       return;
@@ -77,6 +78,16 @@ export default function RegisterPage() {
           placeholderTextColor={colors.mutedText}
           onChangeText={setPassword}
           value={password}
+          textContentType="password"
+          secureTextEntry={true}
+        />
+
+        <Text style={globalStyles.text}>Confirm password:</Text>
+        <TextInput 
+          style={globalStyles.input}
+          placeholderTextColor={colors.mutedText}
+          onChangeText={setConfirmPassword}
+          value={confirmPassword}
           textContentType="password"
           secureTextEntry={true}
         />
