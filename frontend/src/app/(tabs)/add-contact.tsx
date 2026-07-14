@@ -11,12 +11,14 @@ export default function AddContact() {
   const router = useRouter();
 
   const [username, setUsername] = useState('');
+  const [message, setMessage] = useState('');
 
   const [feedbackText, showFeedbackText] = useFeedbackText();
 
   async function sendRequest() {
     const response = await fetchAuthenticated<MessageResponse>("/api/contact-requests", "POST", {
-      recieverUsername: username
+      recieverUsername: username,
+      message
     });
     if (!response.successful) {
       showFeedbackText(response.data.message);
@@ -34,6 +36,16 @@ export default function AddContact() {
         onChangeText={setUsername}
         value={username}
         textContentType="username"
+      />
+
+      <Text style={globalStyles.text}>Message:</Text>
+      <TextInput
+        style={globalStyles.input}
+        placeholderTextColor={colors.mutedText}
+        placeholder="(Optional message with the request)"
+        onChangeText={setMessage}
+        value={message}
+        multiline={true}
       />
 
       <TouchableOpacity style={globalStyles.primaryButton} onPress={sendRequest}>

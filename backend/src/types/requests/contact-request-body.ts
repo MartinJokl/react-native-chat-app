@@ -1,3 +1,4 @@
 export type ContactRequestRequestBody = {
-  recieverUsername: string
+  recieverUsername: string,
+  message?: string
 }

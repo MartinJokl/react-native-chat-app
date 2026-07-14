@@ -16,6 +16,7 @@ export async function createContactRequest(req: Request<{}, {}, ContactRequestRe
     throw new BadRequestError("You have to provide a reciever username");
   
   const recieverUsername = req.body.recieverUsername;
+  const message = req.body.message;
 
   const response = await db
     .select({ id: userTable.id })
@@ -34,7 +35,8 @@ export async function createContactRequest(req: Request<{}, {}, ContactRequestRe
     .insert(request)
     .values({
       sender: user.id,
-      reciever: recieverId
+      reciever: recieverId,
+      message
     });
 
   return res.status(204).send();
