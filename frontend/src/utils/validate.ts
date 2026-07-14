@@ -6,6 +6,12 @@ export function validateUsername(username: string): string | undefined {
   if (username.length > 30) {
     return "Username is too long."
   }
+  
+  for (const character of username) {
+    if(!/^[a-z0-9_.]/i.test(character)) {
+      return `Your username can not include '${character}'`
+    }
+  }
 }
 
 export function validateEmail(email: string): string | undefined {
