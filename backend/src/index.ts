@@ -1,10 +1,18 @@
 import { toNodeHandler } from 'better-auth/node';
 import express from 'express';
 import { auth } from './utils/auth.ts';
+import contactRequestsRouter from './routes/contact-requests.ts'
+import authMiddleware from './middleware/auth.ts';
 
 const app = express();
 
 app.all("/api/auth/*splat", toNodeHandler(auth));
+
+app.use(express.json());
+
+app.use('/api/contact-requests', authMiddleware, contactRequestsRouter)
+
+
 
 
 const port = process.env.PORT || 3000;

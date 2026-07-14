@@ -1,0 +1,112 @@
+import type { Request, Response } from "express";
+import db from "../db/db.ts";
+import { contact, contactUser, request } from "../db/schema/schema.ts";
+import { user as userTable } from "../db/schema/auth-schema.ts";
+import { and, eq } from "drizzle-orm";
+import NotFoundError from "../errors/not-found.ts";
+import type { IdParams } from "../types/requests/id-params.ts";
+import BadRequestError from "../errors/bad-request.ts";
+import type { ContactRequestRequestBody } from "../types/requests/contact-request-body.ts";
+import type { ContactRequestsResponseBody } from "../types/responses/contact-requests-body.ts";
+
+export async function createContactRequest(req: Request<{}, {}, ContactRequestRequestBody>, res: Response) {
+  const user = req.user!;
+  const recieverUsername = req.body.recieverUsername;
+
+
+  const response = await db
+    .select({ id: userTable.id })
+    .from(userTable)
+    .where(
+      eq(userTable.username, recieverUsername)
+    );
+  if (response.length !== 1)
+    throw new NotFoundError("User not found");
+
+  const recieverId = response[0].id;
+
+
+  await db
+    .insert(request)
+    .values({
+      sender: user.id,
+      reciever: recieverId
+    });
+
+  return res.status(204).send();
+}
+
+export async function acceptContactRequest(req: Request<IdParams, {}, {}>, res: Response) {
+  const user = req.user!;
+  const contactRequestId = Number(req.params.id);
+
+  const deleteResponse = await db
+    .delete(request)
+    .where(
+      and(
+        eq(request.id, contactRequestId),
+        eq(request.reciever, user.id)
+      )
+    )
+    .returning({ contactRequesterId: request.sender });
+  
+  if (deleteResponse.length !== 1) {
+    throw new BadRequestError("This contact request is either not for you or does not exist")
+  }
+  const contactRequesterId = deleteResponse[0].contactRequesterId;
+  
+  const [{ contactId }] = await db
+    .insert(contact)
+    .values({})
+    .returning({ contactId: contact.id });
+  
+  await db
+    .insert(contactUser)
+    .values([{
+        userId: user.id,
+        contactId
+      }, {
+        userId: contactRequesterId,
+        contactId
+      }
+    ]);
+
+  return res.status(204).send();
+}
+
+export async function getContactRequests(req: Request<{}, {}, {}>, res: Response<ContactRequestsResponseBody>) {
+  const user = req.user!;
+
+  const fromMe = await db
+    .select({
+      username: userTable.username,
+      displayname: userTable.name,
+      requestId: request.id,
+      requestMessage: request.message,
+      requestCreatedAt: request.createdAt
+    })
+    .from(request)
+    .where(
+      eq(request.sender, user.id)
+    )
+    .innerJoin(userTable, eq(request.reciever, user.id))
+  
+  const forMe = await db
+    .select({
+      username: userTable.username,
+      displayname: userTable.name,
+      requestId: request.id,
+      requestMessage: request.message,
+      requestCreatedAt: request.createdAt
+    })
+    .from(request)
+    .where(
+      eq(request.reciever, user.id)
+    )
+    .innerJoin(userTable, eq(request.sender, user.id))
+    
+    res.status(200).json({
+      fromMe,
+      forMe
+    });
+}

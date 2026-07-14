@@ -1,2 +1,5 @@
 
 GET http://localhost:3000/api/auth/ok
+
+### test for auth
+POST http://localhost:3000/api/contact-requests/
