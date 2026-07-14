@@ -1,16 +1,24 @@
+import { MessageResponse } from "@/types/message-response";
 import { authClient } from "./auth-client";
 import baseUrl from "./base-url";
 
-export type FetchResponse<TData> = {
-  statusMessage: string
+export type FetchResponse<TDataSuccess, TDataFail> = {
+  statusMessage: string;
   statusCode: number;
-  data: TData
+  data: TDataSuccess;
+  successful: true;
+} | {
+  statusMessage: string;
+  statusCode: number;
+  data: TDataFail;
+  successful: false;
 }
+
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
 
 
 export async function fetchAuthenticated<TReturnData>(url: string, httpMethod: HttpMethod = "GET", body?: object, headers?: HeadersInit)
-  : Promise<FetchResponse<TReturnData>> {
+  : Promise<FetchResponse<TReturnData, MessageResponse>> {
 
   const cookies = authClient.getCookie();
   const authHeaders: HeadersInit = {
@@ -21,29 +29,45 @@ export async function fetchAuthenticated<TReturnData>(url: string, httpMethod: H
   return normalFetch(url, httpMethod, body, authHeaders);
 }
 
-export async function normalFetch<TReturnData>(url: string, httpMethod: HttpMethod = "GET", body?: object, headers?: HeadersInit)
-  : Promise<FetchResponse<TReturnData>> {
+export async function normalFetch<TReturnData, TFailData = MessageResponse>(
+  url: string, 
+  httpMethod: HttpMethod = "GET", 
+  body?: object, 
+  headers?: HeadersInit)
+  : Promise<FetchResponse<TReturnData, TFailData>> {
 
   const fullUrl = `${baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
-  const cookies = authClient.getCookie();
   const fullHeaders: HeadersInit = {
     ...headers,
-    "Cookie": cookies,
     ...(body ? { 'Content-Type': 'application/json' } : {})
   };
 
   const response: Response = await fetch(fullUrl, {
-    headers,
+    headers: fullHeaders,
     credentials: "omit",
     method: httpMethod,
     ...(body ? { body: JSON.stringify(body) } : {})
   });
 
-  const data: TReturnData = await response.json();
-
-  return {
+  let data: TReturnData | TFailData;
+  const success = response.status >= 200 && response.status < 300;
+  try {
+    data = await response.json();
+  }
+  catch (error) {
+    data = {} as TReturnData | TFailData;
+  }
+  
+  return success 
+  ? {
     statusMessage: response.statusText,
     statusCode: response.status,
-    data
-  };
+    data: data as TReturnData,
+    successful: true
+  } : {
+    statusMessage: response.statusText,
+    statusCode: response.status,
+    data: data as TFailData,
+    successful: false
+  }
 }
