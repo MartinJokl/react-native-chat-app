@@ -1,16 +1,21 @@
 import EditButton from "@/components/EditButton";
 import { colors, globalStyles } from "@/styles/global";
 import { authClient } from "@/utils/auth-client";
-import { Redirect } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { TouchableOpacity, Text, View, StyleSheet } from "react-native";
 
 export default function Account() {
+  const router = useRouter();
+
   const { data: session } = authClient.useSession();
   if (session === null) {
     return <Redirect href="/login" />;
   }
   const user = session.user;
 
+  async function logout() {
+    await authClient.signOut();
+  }
 
   return (
     <>
@@ -37,7 +42,7 @@ export default function Account() {
         </View>
       </View>
 
-      <TouchableOpacity style={globalStyles.primaryButton}>
+      <TouchableOpacity style={globalStyles.primaryButton} onPress={logout}>
         <Text style={globalStyles.buttonText}>Log out</Text>
       </TouchableOpacity>
     </>
