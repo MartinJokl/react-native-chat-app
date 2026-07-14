@@ -11,8 +11,11 @@ import type { ContactRequestsResponseBody } from "../types/responses/contact-req
 
 export async function createContactRequest(req: Request<{}, {}, ContactRequestRequestBody>, res: Response) {
   const user = req.user!;
-  const recieverUsername = req.body.recieverUsername;
 
+  if (!req.body || !req.body.recieverUsername)
+    throw new BadRequestError("You have to provide a reciever username");
+  
+  const recieverUsername = req.body.recieverUsername;
 
   const response = await db
     .select({ id: userTable.id })
@@ -21,10 +24,11 @@ export async function createContactRequest(req: Request<{}, {}, ContactRequestRe
       eq(userTable.username, recieverUsername)
     );
   if (response.length !== 1)
-    throw new NotFoundError("User not found");
+    throw new NotFoundError("User does not exist");
 
   const recieverId = response[0].id;
-
+  if (recieverId === user.id)
+    throw new BadRequestError("You can not send add yourself to your contacts");
 
   await db
     .insert(request)
