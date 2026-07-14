@@ -5,7 +5,6 @@ import { validatePassword, validateUsername } from "@/utils/validate";
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 
 export default function ChangePassword() {
@@ -39,7 +38,7 @@ export default function ChangePassword() {
   }
 
   return (
-    <SafeAreaView>
+    <>
       <Text style={globalStyles.title}>Change password</Text>
 
       <View style={globalStyles.formContainer}>
@@ -72,16 +71,16 @@ export default function ChangePassword() {
         />
 
         <View style={globalStyles.horizontalWrapper}>
-          <TouchableOpacity style={[globalStyles.primaryButton, globalStyles.grow]} onPress={save}>
-            <Text style={globalStyles.buttonText}>Save</Text>
-          </TouchableOpacity>
           <TouchableOpacity style={[globalStyles.secondaryButton, globalStyles.grow]} onPress={router.back}>
             <Text style={globalStyles.buttonText}>Cancel</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[globalStyles.primaryButton, globalStyles.grow]} onPress={save}>
+            <Text style={globalStyles.buttonText}>Save</Text>
           </TouchableOpacity>
 
         </View>
         <Text style={[globalStyles.feedbackText, {color: feedbackText.color}]}>{feedbackText.text}</Text>
       </View>
-    </SafeAreaView>
+    </>
   )
 }
