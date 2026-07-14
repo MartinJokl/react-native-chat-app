@@ -10,6 +10,11 @@ export const colors = {
   mutedText: 'hsl(0, 0%, 60%)',
 
   border: 'hsl(0, 0%, 40%)',
+
+  primary: 'hsl(56, 100%, 60%)',
+
+  success: 'hsl(114, 100%, 60%)',
+  error: 'hsl(0, 100%, 68%)'
 }
 
 export const globalStyles = StyleSheet.create({
@@ -38,4 +43,41 @@ export const globalStyles = StyleSheet.create({
     fontSize: 18,
     color: colors.mutedText,
   },
+  input: {
+    backgroundColor: colors.bg,
+    color: colors.text,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: 8,
+    fontSize: 18,
+    marginBottom: 12
+  },
+  primaryButton: {
+    backgroundColor: colors.primary,
+    padding: 6,
+    marginVertical: 12,
+    borderRadius: 8,
+  },
+  secondaryButton: {
+    backgroundColor: colors.mutedText,
+    padding: 6,
+    marginVertical: 12,
+    borderRadius: 8,
+  },
+  buttonText: {
+    fontSize: 18,
+    textAlign: 'center'
+  },
+  formContainer: {
+    paddingHorizontal: 8,
+  },
+  feedbackText: {
+    fontSize: 18,
+    textAlign: 'center'
+  },
+  link: {
+    fontSize: 18,
+    color: colors.mutedText,
+    textDecorationLine: 'underline',
+  }
 });

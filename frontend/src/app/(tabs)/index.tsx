@@ -1,4 +1,6 @@
 import ContactDisplay from "@/components/ContactDisplay";
+import { authClient } from "@/utils/auth-client";
+import { Redirect } from "expo-router";
 
 const contacts = [
   {
@@ -19,6 +21,11 @@ const contacts = [
 ]
 
 export default function Index() {
+  const { data: session } = authClient.useSession();
+  if (session === null) {
+    return <Redirect href="/account/login" />;
+  }
+
   return (
     <>
       {contacts.map(contact => (

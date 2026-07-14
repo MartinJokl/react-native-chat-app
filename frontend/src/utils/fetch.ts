@@ -1,8 +1,5 @@
 import { authClient } from "./auth-client";
-
-
-export const baseURL = 'http://localhost:3000'
-
+import baseUrl from "./base-url";
 
 export type FetchResponse<TData> = {
   statusMessage: string
@@ -27,7 +24,7 @@ export async function fetchAuthenticated<TReturnData>(url: string, httpMethod: H
 export async function normalFetch<TReturnData>(url: string, httpMethod: HttpMethod = "GET", body?: object, headers?: HeadersInit)
   : Promise<FetchResponse<TReturnData>> {
 
-  const fullUrl = `${baseURL}${url.startsWith("/") ? "" : "/"}${url}`;
+  const fullUrl = `${baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
   const cookies = authClient.getCookie();
   const fullHeaders: HeadersInit = {
     ...headers,

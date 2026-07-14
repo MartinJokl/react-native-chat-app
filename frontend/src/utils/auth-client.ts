@@ -1,11 +1,11 @@
 import { createAuthClient } from "better-auth/react";
 import { expoClient } from "@better-auth/expo/client";
 import * as SecureStore from "expo-secure-store";
-import { baseURL } from "./fetch";
+import baseUrl from "./base-url";
 import { usernameClient } from "better-auth/client/plugins";
 
 export const authClient = createAuthClient({
-  baseURL: baseURL,
+  baseURL: baseUrl,
   plugins: [
     expoClient({
       scheme: "chat",
