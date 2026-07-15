@@ -2,12 +2,14 @@ import { useFeedbackText } from "@/hooks/useFeedbackText";
 import { colors, globalStyles } from "@/styles/global";
 import { MessageResponse } from "@/types/message-response";
 import { fetchAuthenticated } from "@/utils/fetch";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 
 
 export default function AddContact() {
+  const queryClient = useQueryClient();
   const router = useRouter();
 
   const [username, setUsername] = useState('');
@@ -15,17 +17,17 @@ export default function AddContact() {
 
   const [feedbackText, showFeedbackText] = useFeedbackText();
 
-  async function sendRequest() {
-    const response = await fetchAuthenticated<MessageResponse>("/api/contact-requests", "POST", {
+  const { mutate: sendRequest } = useMutation({
+    mutationFn: () => fetchAuthenticated("/api/contact-requests", "POST", {
       recieverUsername: username,
       message
-    });
-    if (!response.successful) {
-      showFeedbackText(response.data.message);
-      return;
+    }),
+    onError: (error) => showFeedbackText(error.message),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['contact-requests'] });
+      router.replace("/contact-requests");
     }
-    router.replace("/contact-requests");
-  }
+  });
 
   return (
     <View style={globalStyles.formContainer}>
@@ -48,7 +50,7 @@ export default function AddContact() {
         multiline={true}
       />
 
-      <TouchableOpacity style={globalStyles.primaryButton} onPress={sendRequest}>
+      <TouchableOpacity style={globalStyles.primaryButton} onPress={() => sendRequest()}>
         <Text style={globalStyles.buttonText}>Send request</Text>
       </TouchableOpacity>
       <Text style={[globalStyles.feedbackText, { color: feedbackText.color }]}>{feedbackText.text}</Text>

@@ -13,3 +13,8 @@ export type FullContact = {
     displayname: string;
   };
 }
+
+export type Contact = {
+  id: number;
+  backgroundColor: string;
+}

@@ -3,6 +3,7 @@ import { Contact } from "@/types/contact";
 import { ContactRequest } from "@/types/contact-request";
 import { fetchAuthenticated } from "@/utils/fetch";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 
@@ -13,13 +14,15 @@ type Props = {
 
 export default function ContactRequestForMe({ request, deleteRequest }: Props) {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
-  async function acceptRequest() {
-    const response = await fetchAuthenticated<Contact>(`/api/contact-requests/${request.requestId}`, "POST");
-    if (response.successful) {
-      router.push(`/chat/${response.data.id}`)
+  const { mutate: acceptRequest } = useMutation({
+    mutationFn: () => fetchAuthenticated<Contact>("/api/contact-requests", "POST"),
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: ['contact-requests'] });
+      router.push(`/chat/${data.data.id}`)
     }
-  }
+  });
 
   return (
     <View style={globalStyles.container}>
@@ -27,7 +30,7 @@ export default function ContactRequestForMe({ request, deleteRequest }: Props) {
       <Text style={[globalStyles.text, { marginHorizontal: 'auto', fontStyle: (request.requestMessage ? 'normal' : 'italic') }]}>
         {request.requestMessage || "No message"}
       </Text>
-      <TouchableOpacity style={styles.acceptButton} onPress={acceptRequest}>
+      <TouchableOpacity style={styles.acceptButton} onPress={() => acceptRequest()}>
         <Ionicons name="checkmark-sharp" size={24} />
       </TouchableOpacity>
       <TouchableOpacity style={styles.deleteButton} onPress={() => deleteRequest(request.requestId)}>

@@ -1,37 +1,27 @@
 import { Link, useFocusEffect } from "expo-router"
 import { useState } from "react";
 import { ContactRequest, ContactRequests } from "@/types/contact-request";
-import { fetchAuthenticated } from "@/utils/fetch";
+import { fetchAuthenticated, queryAuthenticated } from "@/utils/fetch";
 import ContactRequestForMe from "@/components/ContactRequestForMe";
 import ContactRequestFromMe from "@/components/ContactRequestFromMe";
 import { Text } from "react-native";
 import { globalStyles } from "@/styles/global";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 
 export default function ContactRequestsPage() {
-  const [contactRequests, setContactRequests] = useState<ContactRequests | null>(null);
-
-  useFocusEffect(() => {
-    async function fetchData() {
-      const response = await fetchAuthenticated<ContactRequests>("/api/contact-requests");
-      if (response.successful) {
-        setContactRequests(response.data);
-        return;
-      }
-    }
-    fetchData();
+  const queryClient = useQueryClient()
+  const { data: contactRequests, isPending } = useQuery({
+    queryKey: ['contact-requests'],
+    queryFn: () => queryAuthenticated<ContactRequests>("/api/contact-requests")
   })
 
-  async function deleteRequest(id: number) {
-    setContactRequests({
-      fromMe: contactRequests!.fromMe.filter(request => request.requestId !== id),
-      forMe: contactRequests!.fromMe.filter(request => request.requestId !== id)
-    })
-    
-    await fetchAuthenticated(`/api/contact-requests/${id}`, "DELETE");
-  }
+  const { mutate: deleteRequest } = useMutation({
+    mutationFn: (id: number) => fetchAuthenticated(`/api/contact-requests/${id}`, "DELETE"),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['contact-requests'] })
+  });
   
-  if (contactRequests === null) {
+  if (isPending) {
     return (
       <Text style={globalStyles.subTitle}>Loading...</Text>
     )
@@ -39,20 +29,20 @@ export default function ContactRequestsPage() {
   return (
     <>
       <Text style={globalStyles.subTitle}>Requests for you:</Text>
-      {contactRequests.forMe.map((request: ContactRequest) => (
+      {contactRequests?.forMe.map((request: ContactRequest) => (
         <ContactRequestForMe key={request.requestId} request={request} deleteRequest={deleteRequest} />
       ))}
-      {contactRequests.forMe.length === 0 && (
+      {contactRequests?.forMe.length === 0 && (
         <Text style={globalStyles.centeredText}>
           No one sent you a request.
         </Text>
       )}
 
       <Text style={[globalStyles.subTitle, { marginTop: 32 }]}>Your requests:</Text>
-      {contactRequests.fromMe.map((request: ContactRequest) => (
+      {contactRequests?.fromMe.map((request: ContactRequest) => (
         <ContactRequestFromMe key={request.requestId} request={request} deleteRequest={deleteRequest} />
       ))}
-      {contactRequests.fromMe.length === 0 && (
+      {contactRequests?.fromMe.length === 0 && (
         <>
           <Text style={globalStyles.centeredText}>
             You have not made any requests. 

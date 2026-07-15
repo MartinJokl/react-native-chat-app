@@ -2,39 +2,51 @@ import { MessageResponse } from "@/types/message-response";
 import { authClient } from "./auth-client";
 import baseUrl from "./base-url";
 
-export type FetchResponse<TDataSuccess, TDataFail> = {
+export type FetchResponse<TDataSuccess> = {
   statusMessage: string;
   statusCode: number;
   data: TDataSuccess;
-  successful: true;
-} | {
-  statusMessage: string;
-  statusCode: number;
-  data: TDataFail;
-  successful: false;
 }
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
 
 
-export async function fetchAuthenticated<TReturnData = {}, TFailData = MessageResponse>(url: string, httpMethod: HttpMethod = "GET", body?: object, headers?: HeadersInit)
-  : Promise<FetchResponse<TReturnData, TFailData>> {
-
-  const cookies = authClient.getCookie();
+export function queryAuthenticated<TReturnData>(url: string, headers?: HeadersInit): Promise<TReturnData> {
   const authHeaders: HeadersInit = {
     ...headers,
-    "Cookie": cookies
+    "Cookie": authClient.getCookie()
   };
 
-  return normalFetch<TReturnData, TFailData>(url, httpMethod, body, authHeaders);
+  return normalQuery<TReturnData>(url, authHeaders);
+}
+export async function normalQuery<TReturnData>(url: string, headers: HeadersInit = {}): Promise<TReturnData> {
+  const fullUrl = `${baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+
+  const response: Response = await fetch(fullUrl, {
+    headers: headers,
+    credentials: "omit",
+  });
+
+  const data: TReturnData = await response.json();
+  return data
 }
 
-export async function normalFetch<TReturnData = {}, TFailData = MessageResponse>(
+export function fetchAuthenticated<TReturnData extends object = {}>(url: string, httpMethod: HttpMethod = "GET", body?: object, headers?: HeadersInit)
+  : Promise<FetchResponse<TReturnData>> {
+
+  const authHeaders: HeadersInit = {
+    ...headers,
+    "Cookie": authClient.getCookie()
+  };
+  return normalFetch<TReturnData>(url, httpMethod, body, authHeaders);
+}
+
+export async function normalFetch<TReturnData extends object = {}>(
   url: string, 
   httpMethod: HttpMethod = "GET", 
   body?: object, 
   headers?: HeadersInit)
-  : Promise<FetchResponse<TReturnData, TFailData>> {
+  : Promise<FetchResponse<TReturnData>> {
 
   const fullUrl = `${baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
   const fullHeaders: HeadersInit = {
@@ -49,25 +61,25 @@ export async function normalFetch<TReturnData = {}, TFailData = MessageResponse>
     ...(body ? { body: JSON.stringify(body) } : {})
   });
 
-  let data: TReturnData | TFailData;
-  const success = response.status >= 200 && response.status < 300;
+  let data: TReturnData;
   try {
     data = await response.json();
   }
   catch (error) {
-    data = {} as TReturnData | TFailData;
+    data = {} as TReturnData;
+  }
+
+  if (response.status < 200 || response.status >= 300) {
+    throw new Error(isMessageResponse(data) ? data.message : "Request failed");
   }
   
-  return success 
-  ? {
+  return {
     statusMessage: response.statusText,
     statusCode: response.status,
-    data: data as TReturnData,
-    successful: true
-  } : {
-    statusMessage: response.statusText,
-    statusCode: response.status,
-    data: data as TFailData,
-    successful: false
-  }
+    data: data
+  } 
+}
+
+function isMessageResponse(response: object): response is MessageResponse {
+  return 'message' in response;
 }
