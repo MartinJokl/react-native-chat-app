@@ -10,6 +10,9 @@ export const auth = betterAuth({
     changeEmail: {
       enabled: true,
       updateEmailWithoutVerification: true
+    },
+    deleteUser: {
+      enabled: true
     }
   },
   database: drizzleAdapter(db, {

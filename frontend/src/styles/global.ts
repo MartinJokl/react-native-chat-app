@@ -6,6 +6,8 @@ export const colors = {
   bg: 'hsl(0, 0%, 8%)',
   bgDark: 'hsl(0, 0%, 0%)',
 
+  modalBackdrop: 'hsla(0, 0%, 0%, 0.6)',
+
   text: 'hsl(0, 0%, 95%)',
   mutedText: 'hsl(0, 0%, 60%)',
 
@@ -14,7 +16,7 @@ export const colors = {
   primary: 'hsl(56, 100%, 60%)',
 
   success: 'hsl(114, 100%, 60%)',
-  error: 'hsl(0, 100%, 68%)'
+  error: 'hsl(5, 100%, 63%)'
 }
 
 export const globalStyles = StyleSheet.create({
@@ -59,13 +61,19 @@ export const globalStyles = StyleSheet.create({
   primaryButton: {
     backgroundColor: colors.primary,
     padding: 6,
-    marginVertical: 12,
+    marginVertical: 8,
     borderRadius: 8,
   },
   secondaryButton: {
     backgroundColor: colors.mutedText,
     padding: 6,
-    marginVertical: 12,
+    marginVertical: 8,
+    borderRadius: 8,
+  },
+  dangerButton: {
+    backgroundColor: colors.error,
+    padding: 6,
+    marginVertical: 8,
     borderRadius: 8,
   },
   buttonText: {
@@ -91,5 +99,14 @@ export const globalStyles = StyleSheet.create({
   },
   grow: {
     flexGrow: 1
+  },
+  modalContainer: {
+    backgroundColor: colors.bg,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: 8,
+    marginVertical: 'auto',
+    marginHorizontal: 16,
+    padding: 16,
   }
 });
