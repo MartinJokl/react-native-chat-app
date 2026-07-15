@@ -91,12 +91,12 @@ const styles = StyleSheet.create({
   },
   gridLabel: {
     color: colors.mutedText,
-    fontSize: 22,
+    fontSize: 18,
     flexGrow: 1
   },
   gridValue: {
     color: colors.text,
-    fontSize: 22,
-    width: 175
+    fontSize: 18,
+    width: 240
   }
 });

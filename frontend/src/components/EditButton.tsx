@@ -13,9 +13,9 @@ export default function EditButton({ redirectPath } : EditButtonProps) {
 
   return (
     <TouchableOpacity onPress={() => router.push(redirectPath as RelativePathString)} style={styles.editButton}>
-      <Ionicons name='pencil' size={24} color={colors.bgDark} />
+      <Ionicons name='pencil' size={22} color={colors.bgDark} />
     </TouchableOpacity>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
@@ -24,8 +24,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     margin: 4,
     borderRadius: 4,
-    width: 32,
-    height: 32,
+    width: 26,
+    height: 26,
     alignItems: 'center'
   }
 });
