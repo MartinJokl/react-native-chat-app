@@ -28,12 +28,11 @@ export const auth = betterAuth({
   trustedOrigins: [
     "chat://",
 
-    // Development mode - Expo's exp:// scheme with local IP ranges
-    ...(process.env.NODE_ENV === "development" ? ["exp://"] : [])  // Trust all Expo URLs (prefix matching)
+    ...(process.env.NODE_ENV === "development" ? ["exp://", "http://localhost:8081"] : [])
   ],
   hooks: {
     before: createAuthMiddleware(async (ctx) => { // force username
-      if (ctx.path !== '/sign-up/email' && ctx.path !== '/update-user') return
+      if (ctx.path !== '/sign-up/email' && (ctx.path !== '/update-user' || ctx.body.name)) return;
 
       if (!ctx.body.username) {
         throw new APIError('BAD_REQUEST', {

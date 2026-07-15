@@ -5,8 +5,17 @@ import contactRequestsRouter from './routes/contact-requests.ts'
 import constactsRouter from './routes/contacts.ts'
 import authMiddleware from './middleware/auth.ts';
 import ErrorHandlerMiddleware from './middleware/error-handler.ts';
+import cors from "cors";
 
 const app = express();
+
+app.use(
+  cors({
+    origin: process.env.FRONT_END_URL,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true
+  })
+);
 
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
