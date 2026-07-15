@@ -11,56 +11,40 @@ export type FetchResponse<TDataSuccess> = {
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
 
 
-export function queryAuthenticated<TReturnData>(url: string, headers?: HeadersInit): Promise<TReturnData> {
+export async function queryAuthenticated<TReturnData>(url: string, headers?: HeadersInit): Promise<TReturnData> {
   const authHeaders: HeadersInit = {
     ...headers,
     "Cookie": authClient.getCookie()
   };
 
-  return normalQuery<TReturnData>(url, authHeaders);
-}
-export async function normalQuery<TReturnData>(url: string, headers: HeadersInit = {}): Promise<TReturnData> {
   const fullUrl = `${baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
-
+  
   const response: Response = await fetch(fullUrl, {
-    headers: headers,
-    credentials: "omit",
+    headers: authHeaders,
+    credentials: process.env.EXPO_OS === 'web' ? "include" : "omit",
   });
-
+  
   const data: TReturnData = await response.json();
-  return data
+  return data;
 }
 
-export function fetchAuthenticated<TReturnData extends object = {}>(url: string, httpMethod: HttpMethod = "GET", body?: object, headers?: HeadersInit)
-  : Promise<FetchResponse<TReturnData>> {
+export async function fetchAuthenticated<TReturnData extends object = {}>(url: string, httpMethod: HttpMethod = "GET", body?: object, headers?: HeadersInit) : Promise<FetchResponse<TReturnData>> {
 
   const authHeaders: HeadersInit = {
     ...headers,
-    "Cookie": authClient.getCookie()
-  };
-  return normalFetch<TReturnData>(url, httpMethod, body, authHeaders);
-}
-
-export async function normalFetch<TReturnData extends object = {}>(
-  url: string, 
-  httpMethod: HttpMethod = "GET", 
-  body?: object, 
-  headers?: HeadersInit)
-  : Promise<FetchResponse<TReturnData>> {
-
-  const fullUrl = `${baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
-  const fullHeaders: HeadersInit = {
-    ...headers,
+    "Cookie": authClient.getCookie(),
     ...(body ? { 'Content-Type': 'application/json' } : {})
   };
-
+  
+  const fullUrl = `${baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  
   const response: Response = await fetch(fullUrl, {
-    headers: fullHeaders,
-    credentials: "omit",
+    headers: authHeaders,
+    credentials: process.env.EXPO_OS === 'web' ? "include" : "omit",
     method: httpMethod,
     ...(body ? { body: JSON.stringify(body) } : {})
   });
-
+  
   let data: TReturnData;
   try {
     data = await response.json();
@@ -68,7 +52,7 @@ export async function normalFetch<TReturnData extends object = {}>(
   catch (error) {
     data = {} as TReturnData;
   }
-
+  
   if (response.status < 200 || response.status >= 300) {
     throw new Error(isMessageResponse(data) ? data.message : "Request failed");
   }
