@@ -86,7 +86,6 @@ export async function acceptContactRequest(req: Request<IdParams, {}, {}>, res: 
 
 export async function getContactRequests(req: Request<{}, {}, {}>, res: Response<ContactRequestsResponseBody>) {
   const user = req.user!;
-
   const fromMe = await db
     .select({
       username: userTable.username,
@@ -99,7 +98,9 @@ export async function getContactRequests(req: Request<{}, {}, {}>, res: Response
     .where(
       eq(request.sender, user.id)
     )
-    .innerJoin(userTable, eq(request.reciever, user.id))
+    .innerJoin(userTable, eq(request.reciever, userTable.id));
+
+  console.log(fromMe);
   
   const forMe = await db
     .select({
@@ -113,7 +114,7 @@ export async function getContactRequests(req: Request<{}, {}, {}>, res: Response
     .where(
       eq(request.reciever, user.id)
     )
-    .innerJoin(userTable, eq(request.sender, user.id))
+    .innerJoin(userTable, eq(request.sender, userTable.id))
     
     res.status(200).json({
       fromMe,
