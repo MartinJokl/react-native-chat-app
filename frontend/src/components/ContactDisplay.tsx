@@ -2,7 +2,7 @@ import { globalStyles } from "@/styles/global";
 import { Link } from "expo-router";
 import { StyleSheet, Text } from "react-native";
 
-export type Contact = {
+type Contact = {
   userName: string,
   displayName: string,
   id: number

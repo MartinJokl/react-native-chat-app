@@ -17,8 +17,8 @@ export type FetchResponse<TDataSuccess, TDataFail> = {
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
 
 
-export async function fetchAuthenticated<TReturnData>(url: string, httpMethod: HttpMethod = "GET", body?: object, headers?: HeadersInit)
-  : Promise<FetchResponse<TReturnData, MessageResponse>> {
+export async function fetchAuthenticated<TReturnData = {}, TFailData = MessageResponse>(url: string, httpMethod: HttpMethod = "GET", body?: object, headers?: HeadersInit)
+  : Promise<FetchResponse<TReturnData, TFailData>> {
 
   const cookies = authClient.getCookie();
   const authHeaders: HeadersInit = {
@@ -26,10 +26,10 @@ export async function fetchAuthenticated<TReturnData>(url: string, httpMethod: H
     "Cookie": cookies
   };
 
-  return normalFetch(url, httpMethod, body, authHeaders);
+  return normalFetch<TReturnData, TFailData>(url, httpMethod, body, authHeaders);
 }
 
-export async function normalFetch<TReturnData, TFailData = MessageResponse>(
+export async function normalFetch<TReturnData = {}, TFailData = MessageResponse>(
   url: string, 
   httpMethod: HttpMethod = "GET", 
   body?: object, 

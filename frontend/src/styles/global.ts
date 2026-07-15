@@ -26,22 +26,26 @@ export const globalStyles = StyleSheet.create({
     padding: 8,
   },
   title: {
-    fontSize: 28,
-    margin: 4,
-    fontWeight: 'bold',
-    color: colors.text,
-    textAlign: 'center'
-  },
-  subTitle: {
     fontSize: 22,
     margin: 4,
     fontWeight: 'bold',
     color: colors.text,
     textAlign: 'center'
   },
+  subTitle: {
+    fontSize: 18,
+    margin: 4,
+    color: colors.text,
+    textAlign: 'center'
+  },
   text: {
     fontSize: 18,
     color: colors.mutedText,
+  },
+  centeredText: {
+    fontSize: 18,
+    color: colors.mutedText,
+    textAlign: 'center'
   },
   input: {
     backgroundColor: colors.bg,

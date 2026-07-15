@@ -2,12 +2,13 @@ import type { Request, Response } from "express";
 import db from "../db/db.ts";
 import { contact, contactUser, request } from "../db/schema/schema.ts";
 import { user as userTable } from "../db/schema/auth-schema.ts";
-import { and, eq } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import NotFoundError from "../errors/not-found.ts";
 import type { IdParams } from "../types/requests/id-params.ts";
 import BadRequestError from "../errors/bad-request.ts";
 import type { ContactRequestRequestBody } from "../types/requests/contact-request-body.ts";
 import type { ContactRequestsResponseBody } from "../types/responses/contact-requests-body.ts";
+import type { ContactResponseBody } from "../types/responses/contact-body.ts";
 
 export async function createContactRequest(req: Request<{}, {}, ContactRequestRequestBody>, res: Response) {
   const user = req.user!;
@@ -46,7 +47,7 @@ export async function createContactRequest(req: Request<{}, {}, ContactRequestRe
   return res.status(204).send();
 }
 
-export async function acceptContactRequest(req: Request<IdParams, {}, {}>, res: Response) {
+export async function acceptContactRequest(req: Request<IdParams, {}, {}>, res: Response<ContactResponseBody>) {
   const user = req.user!;
   const contactRequestId = Number(req.params.id);
 
@@ -65,23 +66,22 @@ export async function acceptContactRequest(req: Request<IdParams, {}, {}>, res: 
   }
   const contactRequesterId = deleteResponse[0].contactRequesterId;
   
-  const [{ contactId }] = await db
+  const [createdContact] = await db
     .insert(contact)
     .values({})
-    .returning({ contactId: contact.id });
+    .returning({ id: contact.id, backgroundColor: contact.backgroundColor });
   
   await db
     .insert(contactUser)
     .values([{
-        userId: user.id,
-        contactId
-      }, {
-        userId: contactRequesterId,
-        contactId
-      }
-    ]);
+      userId: user.id,
+      contactId: createdContact.id
+    }, {
+      userId: contactRequesterId,
+      contactId: createdContact.id
+    }]);
 
-  return res.status(204).send();
+  return res.status(200).json(createdContact);
 }
 
 export async function getContactRequests(req: Request<{}, {}, {}>, res: Response<ContactRequestsResponseBody>) {
@@ -114,10 +114,27 @@ export async function getContactRequests(req: Request<{}, {}, {}>, res: Response
     .where(
       eq(request.reciever, user.id)
     )
-    .innerJoin(userTable, eq(request.sender, userTable.id))
+    .innerJoin(userTable, eq(request.sender, userTable.id));
     
-    res.status(200).json({
-      fromMe,
-      forMe
-    });
+  res.status(200).json({
+    fromMe,
+    forMe
+  });
+}
+
+export async function deleteContactRequest(req: Request<IdParams, {}, {}>, res: Response) {
+  const user = req.user!;
+  const requestId = Number(req.params.id);
+  
+  await db
+    .delete(request)
+    .where(
+      and(
+        eq(request.id, requestId),
+        or(
+          eq(request.reciever, user.id),
+          eq(request.sender, user.id)
+        )
+      )
+    )
 }
