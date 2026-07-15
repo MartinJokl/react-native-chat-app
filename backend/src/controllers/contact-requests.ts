@@ -11,7 +11,7 @@ import type { ContactRequestsResponseBody } from "../types/responses/contact-req
 import type { ContactResponseBody } from "../types/responses/contact-body.ts";
 
 export async function createContactRequest(req: Request<{}, {}, ContactRequestRequestBody>, res: Response) {
-  const user = req.user!;
+  const user = req.user;
 
   if (!req.body || !req.body.recieverUsername)
     throw new BadRequestError("You have to enter the contacts username");
@@ -48,7 +48,7 @@ export async function createContactRequest(req: Request<{}, {}, ContactRequestRe
 }
 
 export async function acceptContactRequest(req: Request<IdParams, {}, {}>, res: Response<ContactResponseBody>) {
-  const user = req.user!;
+  const user = req.user;
   const contactRequestId = Number(req.params.id);
 
   const deleteResponse = await db
@@ -85,7 +85,7 @@ export async function acceptContactRequest(req: Request<IdParams, {}, {}>, res: 
 }
 
 export async function getContactRequests(req: Request<{}, {}, {}>, res: Response<ContactRequestsResponseBody>) {
-  const user = req.user!;
+  const user = req.user;
   const fromMe = await db
     .select({
       username: userTable.username,
@@ -123,7 +123,7 @@ export async function getContactRequests(req: Request<{}, {}, {}>, res: Response
 }
 
 export async function deleteContactRequest(req: Request<IdParams, {}, {}>, res: Response) {
-  const user = req.user!;
+  const user = req.user;
   const requestId = Number(req.params.id);
   
   await db

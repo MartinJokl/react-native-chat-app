@@ -1,4 +1,4 @@
 export type ContactResponseBody = {
-  id: number;
+  id: number,
   backgroundColor: string
 }

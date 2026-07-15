@@ -1,6 +1,6 @@
 declare namespace Express {
   interface Request {
-    user?: {
+    user: {
       id: string;
       createdAt: Date;
       updatedAt: Date;
