@@ -99,8 +99,6 @@ export async function getContactRequests(req: Request<{}, {}, {}>, res: Response
       eq(request.sender, user.id)
     )
     .innerJoin(userTable, eq(request.reciever, userTable.id));
-
-  console.log(fromMe);
   
   const forMe = await db
     .select({
@@ -136,5 +134,7 @@ export async function deleteContactRequest(req: Request<IdParams, {}, {}>, res: 
           eq(request.sender, user.id)
         )
       )
-    )
+    );
+  
+  res.status(204).send();
 }
