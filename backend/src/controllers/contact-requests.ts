@@ -13,7 +13,7 @@ export async function createContactRequest(req: Request<{}, {}, ContactRequestRe
   const user = req.user!;
 
   if (!req.body || !req.body.recieverUsername)
-    throw new BadRequestError("You have to provide a reciever username");
+    throw new BadRequestError("You have to enter the contacts username");
   
   const recieverUsername = req.body.recieverUsername;
   const message = req.body.message;
