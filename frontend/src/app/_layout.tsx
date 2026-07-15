@@ -16,9 +16,19 @@ export default function RootLayout() {
             backgroundColor: colors.bg,
           },
           headerTintColor:colors.text,
-          headerShown: false
+          headerShown: false,
+          headerBackButtonDisplayMode: 'minimal',
+          headerShadowVisible: false,
+          headerTitleStyle: {
+            fontSize: 20,
+            fontWeight: 'semibold'
+          },
+          headerTitleAlign: 'center'
         }}
-      />
+      >
+
+        <Stack.Screen name="chat/[id]/manage" options={{ headerShown: true, title: 'Contact options' }} />
+      </Stack>
     </QueryClientProvider>
   );
 }

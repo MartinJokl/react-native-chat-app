@@ -21,7 +21,8 @@ export default function TabLayout() {
         headerTitleStyle: {
           color: colors.text,
         },
-        headerTitleAlign: 'center'
+        headerTitleAlign: 'center',
+        headerShadowVisible: false
       }}
     >
       <Tabs.Screen

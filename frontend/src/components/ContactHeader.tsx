@@ -8,14 +8,22 @@ export default function ContactHeader({ chatId }: { chatId: number }) {
   const insets = useSafeAreaInsets();
 
   const router = useRouter();
+
+  function goBack() {
+    if (router.canDismiss()) {
+      router.back();
+      return;
+    }
+    router.replace("/");
+  }
   
   return (
-    <View style={[styles.headerContainer, {paddingTop: Math.max(insets.top, 8)}]}>
-      <TouchableOpacity onPress={router.back}>
+    <View style={[styles.headerContainer, { paddingTop: Math.max(insets.top, styles.headerContainer.paddingVertical)}]}>
+      <TouchableOpacity onPress={goBack} style={styles.headerButton}>
         <Ionicons name="arrow-back" size={24} color={colors.text} />
       </TouchableOpacity>
       <Text style={styles.contactName}>{chatId}</Text>
-      <TouchableOpacity onPress={() => router.push(`/chat/${chatId}/manage`)}>
+      <TouchableOpacity onPress={() => router.push(`/chat/${chatId}/manage`)} style={styles.headerButton}>
         <Ionicons name="ellipsis-vertical" size={24} color={colors.text} />
       </TouchableOpacity>
     </View>
@@ -28,12 +36,17 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    padding: 8
+    gap: 16,
+    paddingVertical: 2,
   },
   contactName: {
-    fontSize: 24,
+    fontSize: 20,
     color: colors.text,
-    flexGrow: 1
+    flexGrow: 1,
+    fontWeight: 'semibold',
+    textAlign: 'center'
+  },
+  headerButton: {
+    padding: 16
   }
 });

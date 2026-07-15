@@ -1,11 +1,14 @@
 import ContactHeader from "@/components/ContactHeader";
-import { useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 
 
 export default function Chat() {
-  const { id } = useLocalSearchParams();
+  const id = Number(useLocalSearchParams().id);
+  const router = useRouter();
 
   return (
-    <ContactHeader chatId={Number(id)} />
+    <>
+      <ContactHeader chatId={id} />
+    </>
   );
 }
