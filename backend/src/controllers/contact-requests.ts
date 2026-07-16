@@ -9,6 +9,7 @@ import BadRequestError from "../errors/bad-request.ts";
 import type { ContactRequestRequestBody } from "../types/requests/contact-request-body.ts";
 import type { ContactRequestsResponseBody } from "../types/responses/contact-requests-body.ts";
 import type { ContactResponseBody } from "../types/responses/contact-body.ts";
+import type { IdNumberParams } from "../types/requests/id-number-params.ts";
 
 export async function createContactRequest(req: Request<{}, {}, ContactRequestRequestBody>, res: Response) {
   const user = req.user;
@@ -47,9 +48,9 @@ export async function createContactRequest(req: Request<{}, {}, ContactRequestRe
   return res.status(204).send();
 }
 
-export async function acceptContactRequest(req: Request<IdParams, {}, {}>, res: Response<ContactResponseBody>) {
+export async function acceptContactRequest(req: Request<IdNumberParams, {}, {}>, res: Response<ContactResponseBody>) {
   const user = req.user;
-  const contactRequestId = Number(req.params.id);
+  const contactRequestId = req.params.id;
 
   const deleteResponse = await db
     .delete(request)
@@ -120,9 +121,9 @@ export async function getContactRequests(req: Request<{}, {}, {}>, res: Response
   });
 }
 
-export async function deleteContactRequest(req: Request<IdParams, {}, {}>, res: Response) {
+export async function deleteContactRequest(req: Request<IdNumberParams, {}, {}>, res: Response) {
   const user = req.user;
-  const requestId = Number(req.params.id);
+  const requestId = req.params.id;
   
   await db
     .delete(request)
