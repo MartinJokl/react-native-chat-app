@@ -3,6 +3,7 @@ import express from 'express';
 import { auth } from './utils/auth.ts';
 import contactRequestsRouter from './routes/contact-requests.ts'
 import constactsRouter from './routes/contacts.ts'
+import messagesRouter from './routes/messages.ts'
 import authMiddleware from './middleware/auth.ts';
 import ErrorHandlerMiddleware from './middleware/error-handler.ts';
 import cors from "cors";
@@ -17,6 +18,7 @@ app.use(
   })
 );
 
+
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
@@ -27,6 +29,7 @@ app.use(authMiddleware);
 
 app.use('/api/contact-requests', contactRequestsRouter);
 app.use('/api/contacts', constactsRouter);
+app.use('/api/messages', messagesRouter);
 
 app.use(ErrorHandlerMiddleware);
 

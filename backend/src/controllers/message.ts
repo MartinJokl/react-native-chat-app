@@ -1,0 +1,46 @@
+import type { Request, Response } from "express";
+import type { IdParams } from "../types/requests/id-params.ts";
+import type { MessagesRequestQuery } from "../types/requests/messages-query.ts";
+import db from "../db/db.ts";
+import { contactUser, message } from "../db/schema/schema.ts";
+import { eq, and } from "drizzle-orm";
+import type { IdNumberParams } from "../types/requests/id-number-params.ts";
+import UnauthorizedError from "../errors/unauthorized.ts";
+
+
+
+export async function getMessages(req: Request<IdNumberParams, {}, {}, MessagesRequestQuery>, res: Response) {
+  const user = req.user;
+
+  const contactId = req.params.id;
+  const offset = req.query.offset ?? 0;
+  const limit = req.query.limit ?? 10;
+
+  const hasAccess: boolean = (await db
+    .select()
+    .from(contactUser)
+    .where(
+      and(
+        eq(contactUser.contactId, contactId),
+        eq(contactUser.userId, user.id)
+      )
+    )
+    .limit(1))
+    .length === 1;
+
+  if (!hasAccess) {
+    throw new UnauthorizedError("You do not have access to this contact");
+  }
+
+  const response = await db
+    .select()
+    .from(message)
+    .where(
+      eq(message.contactId, contactId),
+    )
+    .orderBy(message.createdAt)
+    .offset(offset)
+    .limit(limit);
+
+  res.status(200).json(response);
+}

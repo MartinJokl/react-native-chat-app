@@ -24,3 +24,10 @@ export const contactUser = pgTable("contactUser", {
   blocked: boolean().notNull().default(false),
   customName: text()
 });
+
+export const message = pgTable("message", {
+  id: serial().primaryKey(),
+  senderId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
+  contactId: integer().notNull().references(() => contact.id, { onDelete: 'cascade' }),
+  createdAt: timestamp().defaultNow().notNull(),
+});
