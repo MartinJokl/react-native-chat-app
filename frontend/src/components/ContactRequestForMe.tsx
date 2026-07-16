@@ -17,7 +17,7 @@ export default function ContactRequestForMe({ request, deleteRequest }: Props) {
   const queryClient = useQueryClient();
 
   const { mutate: acceptRequest } = useMutation({
-    mutationFn: () => fetchAuthenticated<Contact>("/api/contact-requests", "POST"),
+    mutationFn: () => fetchAuthenticated<Contact>(`/api/contact-requests/${request.requestId}`, "POST"),
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ['contact-requests'] });
       router.push(`/chat/${data.data.id}`)

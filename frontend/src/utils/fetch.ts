@@ -11,7 +11,7 @@ export type FetchResponse<TDataSuccess> = {
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
 
 
-export async function queryAuthenticated<TReturnData>(url: string, headers?: HeadersInit): Promise<TReturnData> {
+export async function queryAuthenticated<TReturnData extends object>(url: string, headers?: HeadersInit): Promise<TReturnData> {
   const authHeaders: HeadersInit = {
     ...headers,
     "Cookie": authClient.getCookie()
@@ -25,6 +25,10 @@ export async function queryAuthenticated<TReturnData>(url: string, headers?: Hea
   });
   
   const data: TReturnData = await response.json();
+  if (response.status < 200 || response.status >= 300) {
+    throw new Error(isMessageResponse(data) ? data.message : "Request failed");
+  }
+
   return data;
 }
 

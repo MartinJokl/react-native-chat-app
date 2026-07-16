@@ -1,14 +1,13 @@
+import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 import EditButton from "@/components/EditButton";
 import { colors, globalStyles } from "@/styles/global";
 import { authClient } from "@/utils/auth-client";
-import { Redirect, useRouter } from "expo-router";
+import { Redirect } from "expo-router";
 import { useState } from "react";
-import { TouchableOpacity, Text, View, StyleSheet, Modal } from "react-native";
+import { TouchableOpacity, Text, View, StyleSheet } from "react-native";
 
 export default function Account() {
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
-
-  const router = useRouter();
 
   const { data: session } = authClient.useSession();
   if (session === null) {
@@ -55,25 +54,13 @@ export default function Account() {
         <Text style={globalStyles.buttonText}>Delete account</Text>
       </TouchableOpacity>
 
-      <Modal
-        animationType="slide"
-        backdropColor={colors.modalBackdrop}
-        visible={deleteConfirmVisible}
-        onRequestClose={() => {
-          setDeleteConfirmVisible(false);
-        }}>
-        <View style={globalStyles.modalContainer}>
-          <Text style={[globalStyles.title, { marginVertical: 'auto' }]}>Do you really want to permanently delete your account?</Text>
-          <View style={[globalStyles.horizontalWrapper, { marginTop: 12 }]}>
-            <TouchableOpacity style={[globalStyles.secondaryButton, globalStyles.grow]} onPress={() => setDeleteConfirmVisible(false)}>
-              <Text style={globalStyles.buttonText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[globalStyles.dangerButton, globalStyles.grow]} onPress={deleteAccount}>
-              <Text style={globalStyles.buttonText}>Delete</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      <DeleteConfirmModal 
+        visible={deleteConfirmVisible} 
+        setVisible={setDeleteConfirmVisible}
+        deleteFunc={deleteAccount}
+      >
+        Do you really want to permanently delete your account?
+      </DeleteConfirmModal>
     </>
   )
 }

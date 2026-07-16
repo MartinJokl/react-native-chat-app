@@ -1,4 +1,5 @@
 export type FullContactsResponseBody = FullContact[]
+export type FullContactResponseBody = FullContact;
 
 type FullContact = {
   myInfo: {

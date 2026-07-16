@@ -4,7 +4,12 @@ import { useRouter } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export default function ContactHeader({ chatId }: { chatId: number }) {
+type Props = {
+  chatName: string;
+  chatId: number;
+} 
+
+export default function ContactHeader({ chatName, chatId }: Props) {
   const insets = useSafeAreaInsets();
 
   const router = useRouter();
@@ -22,7 +27,7 @@ export default function ContactHeader({ chatId }: { chatId: number }) {
       <TouchableOpacity onPress={goBack} style={styles.headerButton}>
         <Ionicons name="arrow-back" size={24} color={colors.text} />
       </TouchableOpacity>
-      <Text style={styles.contactName}>{chatId}</Text>
+      <Text style={styles.contactName}>{chatName}</Text>
       <TouchableOpacity onPress={() => router.push(`/chat/${chatId}/manage`)} style={styles.headerButton}>
         <Ionicons name="ellipsis-vertical" size={24} color={colors.text} />
       </TouchableOpacity>

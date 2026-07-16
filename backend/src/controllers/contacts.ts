@@ -2,9 +2,13 @@ import type { Request, Response } from "express";
 import db from "../db/db.ts";
 import { contact, contactUser } from "../db/schema/schema.ts";
 import { user as userTable } from '../db/schema/auth-schema.ts'
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, exists, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import type { FullContactsResponseBody } from "../types/responses/full-contacts-body.ts";
+import type { FullContactResponseBody, FullContactsResponseBody } from "../types/responses/full-contacts-body.ts";
+import type { IdParams } from "../types/requests/id-params.ts";
+import BadRequestError from "../errors/bad-request.ts";
+import NotFoundError from "../errors/not-found.ts";
+import type { UpdateContactRequestBody } from "../types/requests/update-contact-body.ts";
 
 
 
@@ -41,4 +45,109 @@ export async function getAllContacts(req: Request, res: Response<FullContactsRes
     .innerJoin(userTable, eq(otherContactUser.userId, userTable.id));
 
   res.status(200).json(response);
+}
+
+export async function getContact(req: Request<IdParams>, res: Response<FullContactResponseBody>) {
+  const user = req.user;
+  const contactId = Number(req.params.id);
+
+  const otherContactUser = alias(contactUser, "otherContactUser");
+  const response = await db
+    .select({
+      myInfo: {
+        id: contactUser.id,
+        blocked: contactUser.blocked,
+        customName: contactUser.customName
+      },
+      contact: {
+        id: contact.id,
+        backgroundColor: contact.backgroundColor
+      },
+      otherUser: {
+        username: userTable.username,
+        displayname: userTable.name
+      }
+    })
+    .from(contactUser)
+    .where(
+      and(
+        ne(otherContactUser.userId, user.id),
+        eq(contactUser.userId, user.id),
+        eq(contact.id, contactId)
+      )
+    )
+    .innerJoin(contact, eq(contactUser.contactId, contact.id))
+    .innerJoin(otherContactUser, eq(contact.id, otherContactUser.contactId))
+    .innerJoin(userTable, eq(otherContactUser.userId, userTable.id));
+
+  if (response.length !== 1) {
+    throw new NotFoundError('Contact was not found');
+  }
+
+  res.status(200).json(response[0]);
+}
+
+export async function updateContact(req: Request<IdParams, {}, UpdateContactRequestBody>, res: Response) {
+  const user = req.user;
+  const contactId = Number(req.params.id);
+
+  const myNewInfo = req.body.myInfo;
+  const newContactInfo = req.body.contact;
+  if (myNewInfo && (myNewInfo.blocked !== null || myNewInfo.customName !== null)) {
+    await db
+      .update(contactUser)
+      .set({ 
+        ...(myNewInfo.blocked !== null ? { blocked: myNewInfo.blocked } : {}), 
+        ...(myNewInfo.customName !== null ? { customName: myNewInfo.customName } : {})
+      })
+      .where(
+        and (
+          eq(contactUser.userId, user.id),
+          eq(contactUser.contactId, contactId)
+        )
+      );
+  }
+  if (newContactInfo && newContactInfo.backgroundColor) {
+    await db
+      .update(contact)
+      .set({ 
+        backgroundColor: newContactInfo.backgroundColor
+      })
+      .from(contactUser)
+      .where(
+        and(
+          eq(contact.id, contactId),
+          eq(contactUser.contactId, contactId),
+          eq(contactUser.userId, user.id)
+        )
+      )
+  }
+
+  res.status(204).send();
+}
+
+export async function deleteContact(req: Request<IdParams>, res: Response) {
+  const user = req.user;
+  const contactId = Number(req.params.id);
+
+  await db
+    .delete(contact)
+    .where(
+      and(
+        eq(contact.id, contactId),
+        exists(db
+          .select()
+          .from(contactUser)
+          .where(
+            and(
+              eq(contactUser.contactId, contactId),
+              eq(contactUser.userId, user.id)
+            )
+          )
+        )
+      )
+    );
+  
+
+  res.status(204).send();
 }

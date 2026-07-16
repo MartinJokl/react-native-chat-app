@@ -18,7 +18,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.martin.chat"
+      "package": "com.martin.chat",
+      "windowSoftInputMode": "adjustPan"
     },
     "web": {
       "output": "static",

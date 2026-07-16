@@ -95,7 +95,9 @@ export const globalStyles = StyleSheet.create({
   horizontalWrapper: {
     display: 'flex',
     flexDirection: 'row',
-    gap: 8
+    gap: 8,
+    alignItems: 'center',
+    justifyContent: 'space-between'
   },
   grow: {
     flexGrow: 1
