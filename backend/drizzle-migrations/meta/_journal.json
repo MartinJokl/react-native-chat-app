@@ -43,6 +43,13 @@
       "when": 1784216119125,
       "tag": "0005_material_risque",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1784270421356,
+      "tag": "0006_next_nightmare",
+      "breakpoints": true
     }
   ]
 }
