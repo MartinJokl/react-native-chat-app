@@ -2,7 +2,7 @@
 
 type Message = {
   content: string;
-  sender: string;
+  sender: string | null;
   id: number;
   createdAt: Date;
 }

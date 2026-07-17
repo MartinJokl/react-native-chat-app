@@ -1,0 +1,1 @@
+ALTER TABLE "message" ALTER COLUMN "senderId" DROP NOT NULL;

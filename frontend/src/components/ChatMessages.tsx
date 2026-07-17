@@ -64,26 +64,37 @@ export default function ChatMessages({ fetchedMessages, newMessages }: Props) {
       showsVerticalScrollIndicator={true} 
       ref={scrollView}
       onScroll={({ nativeEvent }) => checkBottomCloseness(nativeEvent)}
+      scrollEventThrottle={16} // tohle zvazit jeste
     >
-      {fetchedMessages.map(message => (
-        <ChatMessage 
-          key={message.id} 
-          myMessage={message.sender === session?.user.id} 
-          sent={true}
-        >
-          {message.content}
-        </ChatMessage>
-        
-      ))}
-      {newMessages.map(message => (
+      {fetchedMessages.map(message => {
+        let messageSender: 'other' | 'system' | 'me';
+        if (message.sender === session?.user.id) messageSender = 'me';
+        else if (message.sender === null) messageSender = 'system';
+        else messageSender = 'other';
+        return (
+          <ChatMessage 
+            key={message.id} 
+            messageSender={messageSender} 
+            sent={true}
+          >
+            {message.content}
+          </ChatMessage>
+        )
+      })}
+      {newMessages.map(message => {
+        let messageSender: 'other' | 'system' | 'me';
+        if (message.myMessage) messageSender = 'me';
+        else if (message.sender === null) messageSender = 'system';
+        else messageSender = 'other';
+        return (
         <ChatMessage 
           key={message.myMessage ? message.tempId : message.id} 
-          myMessage={message.myMessage} 
+          messageSender={messageSender} 
           sent={!message.myMessage || message.sent}
         >
           {message.content}
         </ChatMessage>
-      ))}
+      )})}
     </ScrollView>
     {isCloseToBottom || (
       <TouchableOpacity 

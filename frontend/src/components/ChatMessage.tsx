@@ -1,19 +1,27 @@
-import { colors } from "@/styles/global";
+import { colors, globalStyles } from "@/styles/global";
 import { StyleSheet, Text, View } from "react-native";
 
 
 type Props = {
-  myMessage: boolean;
+  messageSender: 'me' | 'other' | 'system';
   children: string;
   sent: boolean;
 }
 
-export default function ChatMessage({ myMessage, children, sent }: Props) {
+export default function ChatMessage({ messageSender, children, sent }: Props) {
 
+
+  if (messageSender === 'system') {
+    return (
+      <Text style={globalStyles.subTitle}>
+        {children}
+      </Text>
+    )
+  }
 
   return (
-    <View style={myMessage ? styles.myMessageContainer : styles.otherMessageContainer}>
-      <Text style={myMessage ? styles.myMessageText : styles.otherMessageText}>
+    <View style={messageSender === 'me' ? styles.myMessageContainer : styles.otherMessageContainer}>
+      <Text style={messageSender === 'me' ? styles.myMessageText : styles.otherMessageText}>
         {children}
       </Text>
     </View>

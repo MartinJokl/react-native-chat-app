@@ -3,7 +3,7 @@ import type { IdParams } from "../types/requests/id-params.ts";
 import type { MessagesRequestQuery } from "../types/requests/messages-query.ts";
 import db from "../db/db.ts";
 import { contactUser, message } from "../db/schema/schema.ts";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import type { IdNumberParams } from "../types/requests/id-number-params.ts";
 import UnauthorizedError from "../errors/unauthorized.ts";
 import type { MessageResponseBody } from "../types/responses/message-body.ts";
@@ -44,9 +44,9 @@ export async function getMessages(req: Request<IdNumberParams, {}, {}, MessagesR
     .where(
       eq(message.contactId, contactId),
     )
-    .orderBy(message.createdAt)
+    .orderBy(desc(message.createdAt))
     .offset(offset)
     .limit(limit);
 
-  res.status(200).json(response);
+  res.status(200).json(response.toReversed());
 }

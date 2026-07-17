@@ -1,12 +1,9 @@
-import { colors, globalStyles } from "@/styles/global";
 import { FetchMessage, NewMessage } from "@/types/message";
-import { ClientWsMessage, ServerWsMessage, ServerWsMessageMessage, ServerWsSentMessage } from "@/types/ws-message";
+import { ClientWsMessage, ServerWsContactChangeMessage, ServerWsMessage, ServerWsMessageMessage, ServerWsSentMessage } from "@/types/ws-message";
 import { wsUrl } from "@/utils/base-url";
 import { fetchAuthenticated, queryAuthenticated } from "@/utils/fetch";
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import ChatInput from "./ChatInput";
 import ChatMessages from "./ChatMessages";
 
@@ -17,9 +14,11 @@ type Props = {
 const pongMessage: string = JSON.stringify({ type: 'pong' });
 
 export default function ChatContainer({ chatId }: Props) {
+  const queryClient = useQueryClient();
+
   const [newMessages, setNewMessages] = useState<NewMessage[]>([]);
   
-  const { data: fetchedMessages, isPending: IsPending } = useQuery({
+  const { data: fetchedMessages } = useQuery({
     queryKey: ['messages', chatId],
     queryFn: () => queryAuthenticated<FetchMessage[]>(`/api/messages/${chatId}`)
   });
@@ -96,6 +95,24 @@ export default function ChatContainer({ chatId }: Props) {
         return newMessages;
       })
     }
+    function handleContactChange(message: ServerWsContactChangeMessage) {
+      if (message.contact != chatId) return;
+
+      setNewMessages(newMessages => [
+        ...newMessages,
+        {
+          myMessage: false,
+          content: message.content,
+          sender: null,
+          id: message.id,
+          createdAt: message.createdAt
+        }
+      ]);
+      
+      queryClient.invalidateQueries({
+        queryKey: ['contact', chatId]
+      });
+    } 
     
     async function connectWebSocket() {
       clearTimeout(pingTimeout);
@@ -111,6 +128,9 @@ export default function ChatContainer({ chatId }: Props) {
           handleMessage(message);
         else if (message.type === "sent") {
           handleSent(message);
+        }
+        else if (message.type === "contact-change") {
+          handleContactChange(message);
         }
       };
 

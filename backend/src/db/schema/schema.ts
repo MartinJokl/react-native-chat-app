@@ -28,7 +28,7 @@ export const contactUser = pgTable("contact_user", {
 
 export const message = pgTable("message", {
   id: serial().primaryKey(),
-  senderId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
+  senderId: text().references(() => user.id, { onDelete: 'cascade' }),
   contactId: integer().notNull().references(() => contact.id, { onDelete: 'cascade' }),
   content: text().notNull(),
   createdAt: timestamp().defaultNow().notNull(),

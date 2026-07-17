@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import db from "../db/db.ts";
-import { contact, contactUser } from "../db/schema/schema.ts";
+import { contact, contactUser, message } from "../db/schema/schema.ts";
 import { user as userTable } from '../db/schema/auth-schema.ts'
 import { and, eq, exists, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -10,6 +10,7 @@ import BadRequestError from "../errors/bad-request.ts";
 import NotFoundError from "../errors/not-found.ts";
 import type { UpdateContactRequestBody } from "../types/requests/update-contact-body.ts";
 import type { IdNumberParams } from "../types/requests/id-number-params.ts";
+import { sendContactInfoChange } from "../ws/messages.ts";
 
 
 
@@ -109,7 +110,7 @@ export async function updateContact(req: Request<IdNumberParams, {}, UpdateConta
       );
   }
   if (newContactInfo && newContactInfo.backgroundColor) {
-    await db
+    const success = (await db
       .update(contact)
       .set({ 
         backgroundColor: newContactInfo.backgroundColor
@@ -122,6 +123,22 @@ export async function updateContact(req: Request<IdNumberParams, {}, UpdateConta
           eq(contactUser.userId, user.id)
         )
       )
+      .returning())
+      .length === 1;
+    
+    if (!success) {
+      throw new BadRequestError("You messed up");
+    }
+  
+    const [inserted] = await db
+      .insert(message)
+      .values({
+        contactId: contactId,
+        content: `${user.name} changed the background color`,
+      })
+      .returning();
+    
+    await sendContactInfoChange(inserted.content, contactId, inserted.createdAt, inserted.id);
   }
 
   res.status(204).send();

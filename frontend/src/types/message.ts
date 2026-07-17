@@ -8,14 +8,14 @@ export type NewMessage = {
 } | {
   myMessage: false
   content: string;
-  sender: string;
+  sender: string | null;
   id: number;
   createdAt: Date;
 }
 
 export type FetchMessage = {
   content: string;
-  sender: string;
+  sender: string | null;
   id: number;
   createdAt: Date;
 }

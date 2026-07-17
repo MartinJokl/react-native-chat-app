@@ -7,6 +7,30 @@ import { and, eq } from "drizzle-orm";
 
 const wss = new WebSocketServer<typeof UserWebSocket>({ noServer: true });
 
+export async function sendContactInfoChange(content: string, contact: number, createdAt: Date, id: number) {
+  const contactUsers = await db
+    .select()
+    .from(contactUserTable)
+    .where(
+      and(
+        eq(contactUserTable.contactId, contact)
+      )
+    );
+  
+  wss.clients.forEach(ws => {
+    if (contactUsers.find(contactUser => contactUser.userId === ws.userId)) {
+      const toSend: ServerWsMessage = {
+        type: 'contact-change',
+        contact,
+        content,
+        createdAt,
+        id
+      }
+      ws.send(JSON.stringify(toSend));
+    }
+  });
+}
+
 async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocket) {
   const contactUsers = await db  
     .select()
