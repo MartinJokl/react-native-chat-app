@@ -56,7 +56,8 @@ export const globalStyles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     fontSize: 18,
-    marginBottom: 12
+    marginBottom: 12,
+    alignContent: 'center'
   },
   primaryButton: {
     backgroundColor: colors.primary,

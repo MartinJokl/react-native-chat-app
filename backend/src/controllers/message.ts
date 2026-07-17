@@ -15,7 +15,7 @@ export async function getMessages(req: Request<IdNumberParams, {}, {}, MessagesR
 
   const contactId = req.params.id;
   const offset = req.query.offset ?? 0;
-  const limit = req.query.limit ?? 10;
+  const limit = req.query.limit ?? 30;
 
   const hasAccess: boolean = (await db
     .select()
@@ -34,7 +34,12 @@ export async function getMessages(req: Request<IdNumberParams, {}, {}, MessagesR
   }
 
   const response = await db
-    .select()
+    .select({
+      content: message.content,
+      sender: message.senderId,
+      id: message.id,
+      createdAt: message.createdAt
+    })
     .from(message)
     .where(
       eq(message.contactId, contactId),

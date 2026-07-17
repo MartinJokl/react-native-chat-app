@@ -2,8 +2,7 @@
 
 type Message = {
   content: string;
-  contactId: number;
-  senderId: string;
+  sender: string;
   id: number;
   createdAt: Date;
 }
