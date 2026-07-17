@@ -6,10 +6,11 @@ import { contactUser, message } from "../db/schema/schema.ts";
 import { eq, and } from "drizzle-orm";
 import type { IdNumberParams } from "../types/requests/id-number-params.ts";
 import UnauthorizedError from "../errors/unauthorized.ts";
+import type { MessageResponseBody } from "../types/responses/message-body.ts";
 
 
 
-export async function getMessages(req: Request<IdNumberParams, {}, {}, MessagesRequestQuery>, res: Response) {
+export async function getMessages(req: Request<IdNumberParams, {}, {}, MessagesRequestQuery>, res: Response<MessageResponseBody>) {
   const user = req.user;
 
   const contactId = req.params.id;

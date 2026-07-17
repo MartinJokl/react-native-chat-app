@@ -1,0 +1,74 @@
+import { IncomingMessage, Server } from "http";
+import WebSocket, { WebSocketServer, type RawData } from "ws";
+import { auth } from "../utils/auth.ts";
+import { fromNodeHeaders } from "better-auth/node";
+import UserWebSocket from "../types/ws/user-web-socket.ts";
+import type Stream from "stream";
+import db from "../db/db.ts";
+import { wsAuthTicket } from "../db/schema/schema.ts";
+import { eq, sql } from "drizzle-orm";
+import messageWss from './messages.ts';
+
+function onSocketError(err: any) {
+  console.error(err);
+}
+
+function handleNotAuthed(socket: Stream.Duplex) {
+  console.log('Someone not authed on ws');
+  socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+  socket.destroy();
+  return;
+}
+
+async function authAndGetUserId(request: IncomingMessage, authTicket: string): Promise<string |null> {
+  const response = await db
+    .delete(wsAuthTicket)
+    .where(
+      eq(wsAuthTicket.id, authTicket)
+    )
+    .returning({
+      userId: wsAuthTicket.userId,
+      userIp: wsAuthTicket.userIp,
+      expired: sql<boolean>`"expiresAt" < NOW()`
+    });
+  
+  if (response.length !== 1) {
+    return null;
+  }
+  const ticketInfo = response[0];
+  if (ticketInfo.userIp !== request.socket.remoteAddress) {
+    return null;
+  }
+  if (ticketInfo.expired) {
+    return null;
+  }
+
+  return ticketInfo.userId;
+}
+
+export default function handleUpgrades(server: Server) {
+
+  server.on('upgrade', async (request, socket, head) => {
+    socket.on('error', onSocketError);
+    
+    const url = new URL(`${process.env.BASE_URL}${request.url}`);
+    const authTicket = url.searchParams.get('authTicket');
+    if (!authTicket) {
+      handleNotAuthed(socket);
+      return;
+    }
+    const userId = await authAndGetUserId(request, authTicket)
+    if (!userId) {
+      handleNotAuthed(socket);
+      return;
+    }
+
+    socket.removeListener('error', onSocketError);
+
+    messageWss.handleUpgrade(request, socket, head, (ws: UserWebSocket) => {
+      ws.userId = userId;
+      ws.isAlive = true;
+      messageWss.emit('connection', ws, request);
+    });
+  });
+}

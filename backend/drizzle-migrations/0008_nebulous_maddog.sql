@@ -1,0 +1,2 @@
+ALTER TABLE "ws_auth_ticket" ADD COLUMN "userId" text NOT NULL;--> statement-breakpoint
+ALTER TABLE "ws_auth_ticket" ADD CONSTRAINT "ws_auth_ticket_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;

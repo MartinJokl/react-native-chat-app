@@ -1,5 +1,6 @@
-import { boolean, integer, pgTable, serial, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
+import { boolean, inet, integer, pgTable, serial, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema.ts";
+import { sql } from "drizzle-orm";
 
 export const request = pgTable("request", {
   id: serial().primaryKey(),
@@ -17,7 +18,7 @@ export const contact = pgTable("contact", {
   backgroundColor: varchar({ length: 6 }).notNull().default("000000")
 });
 
-export const contactUser = pgTable("contactUser", {
+export const contactUser = pgTable("contact_user", {
   id: serial().primaryKey(),
   userId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
   contactId: integer().notNull().references(() => contact.id, { onDelete: 'cascade' }),
@@ -29,5 +30,13 @@ export const message = pgTable("message", {
   id: serial().primaryKey(),
   senderId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
   contactId: integer().notNull().references(() => contact.id, { onDelete: 'cascade' }),
+  content: text().notNull(),
   createdAt: timestamp().defaultNow().notNull(),
+});
+
+export const wsAuthTicket = pgTable("ws_auth_ticket", {
+  id: varchar({ length: 24 }).primaryKey(),
+  userIp: inet().notNull(),
+  userId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
+  expiresAt: timestamp().notNull().default(sql`NOW() + '10 seconds'::interval`)
 });
