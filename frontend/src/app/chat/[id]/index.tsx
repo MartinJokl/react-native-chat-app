@@ -1,6 +1,6 @@
 import ChatContainer from "@/components/ChatContainer";
 import ContactHeader from "@/components/ContactHeader";
-import ContactContext from "@/contexts/ContactContext";
+import { ContactIdContext, ContactContext } from "@/contexts/ContactContext";
 import { globalStyles } from "@/styles/global";
 import { FullContact } from "@/types/contact";
 import { queryAuthenticated } from "@/utils/fetch";
@@ -20,8 +20,10 @@ export default function Chat() {
 
   return (
     <ContactContext value={contact}>
-      <ContactHeader />
+      <ContactIdContext value={id}>
+        <ContactHeader />
         <ChatContainer />
+      </ContactIdContext>
     </ContactContext>
   );
 }

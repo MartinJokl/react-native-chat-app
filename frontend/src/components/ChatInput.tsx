@@ -1,4 +1,4 @@
-import ContactContext from "@/contexts/ContactContext";
+import { ContactContext } from "@/contexts/ContactContext";
 import { colors, globalStyles } from "@/styles/global";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useContext, useState } from "react";

@@ -1,4 +1,4 @@
-import ContactContext from "@/contexts/ContactContext";
+import { ContactContext } from "@/contexts/ContactContext";
 import { colors, globalStyles } from "@/styles/global";
 import { useContext } from "react";
 import { StyleSheet, Text, View } from "react-native";

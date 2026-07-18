@@ -1,4 +1,4 @@
-import ContactContext from "@/contexts/ContactContext";
+import { ContactContext , ContactIdContext } from "@/contexts/ContactContext";
 import { colors } from "@/styles/global";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
@@ -21,6 +21,7 @@ export default function ContactHeader() {
   }
 
   const contact = useContext(ContactContext);
+  const contactId = useContext(ContactIdContext);
   
   return (
     <View style={[styles.headerContainer, { paddingTop: Math.max(insets.top, styles.headerContainer.paddingVertical)}]}>
@@ -31,15 +32,14 @@ export default function ContactHeader() {
       ? (
         <Text style={styles.contactName}>Loading...</Text>
       ) : (
-      <>
         <Text style={styles.contactName}>
           {contact.myInfo.customName || contact.otherUser.displayname}
         </Text>
-        <TouchableOpacity onPress={() => router.push(`/chat/${contact.contact.id}/manage`)} style={styles.headerButton}>
-          <Ionicons name="ellipsis-vertical" size={24} color={colors.text} />
-        </TouchableOpacity>
-      </>
+      
       )}
+      <TouchableOpacity onPress={() => router.push(`/chat/${contactId}/manage`)} style={styles.headerButton}>
+        <Ionicons name="ellipsis-vertical" size={24} color={colors.text} />
+      </TouchableOpacity>
     </View>
   );
 }
