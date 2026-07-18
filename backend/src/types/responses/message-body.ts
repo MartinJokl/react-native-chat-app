@@ -7,4 +7,7 @@ type Message = {
   createdAt: Date;
 }
 
-export type MessageResponseBody = Message[];
+export type MessageResponseBody = {
+  messages: Message[];
+  hasNextPage: boolean;
+};

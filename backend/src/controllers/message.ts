@@ -47,23 +47,10 @@ export async function getMessages(req: Request<IdNumberParams, {}, {}, MessagesR
     )
     .orderBy(desc(message.createdAt))
     .offset(offset)
-    .limit(limit);
+    .limit(limit + 1);
 
-  console.log(db
-    .select({
-      content: message.content,
-      sender: message.senderId,
-      id: message.id,
-      createdAt: message.createdAt
-    })
-    .from(message)
-    .where(
-      eq(message.contactId, contactId),
-    )
-    .orderBy(desc(message.createdAt))
-    .offset(offset)
-    .limit(limit)
-    .toSQL());
-
-  res.status(200).json(response.toReversed());
+  res.status(200).json({
+    messages: response.slice(0, limit),
+    hasNextPage: response.length > limit
+  });
 }

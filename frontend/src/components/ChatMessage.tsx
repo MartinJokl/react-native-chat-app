@@ -8,9 +8,10 @@ type Props = {
   messageSender: 'me' | 'other' | 'system';
   children: string;
   sent: boolean;
+  transparent?: boolean
 }
 
-export default function ChatMessage({ messageSender, children, sent }: Props) {
+export default function ChatMessage({ messageSender, children, sent, transparent }: Props) {
   const contact = useContext(ContactContext);
 
   if (messageSender === 'system') {
@@ -19,7 +20,7 @@ export default function ChatMessage({ messageSender, children, sent }: Props) {
     const bright = colorChannels.reduce((a, b) => Math.max(a, b)) > 160;
 
     return (
-      <Text style={[styles.systemMessage, { color: bright ? 'black' : 'white' }]}>
+      <Text style={[styles.systemMessage, { color: transparent ? `#${bgColor}` : (bright ? 'black' : 'white')}]}>
         {children}
       </Text>
     )
@@ -70,5 +71,6 @@ const styles = StyleSheet.create({
   systemMessage: {
     ...styleBases.messageTextBase,
     textAlign: 'center',
+    marginVertical: 6
   }
 });

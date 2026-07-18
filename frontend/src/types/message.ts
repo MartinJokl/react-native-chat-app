@@ -19,3 +19,8 @@ export type FetchMessage = {
   id: number;
   createdAt: Date;
 }
+
+export type FetchMessageResponse = {
+  messages: FetchMessage[];
+  hasNextPage: boolean;
+}
