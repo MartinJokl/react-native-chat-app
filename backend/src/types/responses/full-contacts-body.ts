@@ -14,5 +14,6 @@ type FullContact = {
   otherUser: {
     username: string;
     displayname: string;
+    blocked: boolean;
   };
 }

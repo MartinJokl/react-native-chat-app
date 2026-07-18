@@ -32,7 +32,8 @@ export async function getAllContacts(req: Request, res: Response<FullContactsRes
       },
       otherUser: {
         username: userTable.username,
-        displayname: userTable.name
+        displayname: userTable.name,
+        blocked: otherContactUser.blocked
       }
     })
     .from(contactUser)
@@ -67,7 +68,8 @@ export async function getContact(req: Request<IdNumberParams>, res: Response<Ful
       },
       otherUser: {
         username: userTable.username,
-        displayname: userTable.name
+        displayname: userTable.name,
+        blocked: otherContactUser.blocked
       }
     })
     .from(contactUser)
@@ -96,7 +98,7 @@ export async function updateContact(req: Request<IdNumberParams, {}, UpdateConta
   const myNewInfo = req.body.myInfo;
   const newContactInfo = req.body.contact;
   if (myNewInfo && (myNewInfo.blocked !== null || myNewInfo.customName !== null)) {
-    await db
+    const success = (await db
       .update(contactUser)
       .set({ 
         ...(myNewInfo.blocked !== null ? { blocked: myNewInfo.blocked } : {}), 
@@ -107,9 +109,25 @@ export async function updateContact(req: Request<IdNumberParams, {}, UpdateConta
           eq(contactUser.userId, user.id),
           eq(contactUser.contactId, contactId)
         )
-      );
+      )
+      .returning())
+      .length === 1;
     
+    if (!success) {
+      throw new BadRequestError("You messed up");
+    }
     
+    if (myNewInfo.blocked !== null) {
+      const [inserted] = await db
+        .insert(message)
+        .values({
+          contactId: contactId,
+          content: `${user.name} ${myNewInfo.blocked ? 'blocked' : 'unblocked'} this chat`,
+        })
+        .returning();
+
+      await sendContactInfoChange(inserted.content, contactId, inserted.createdAt, inserted.id);
+    }
   }
   if (newContactInfo && newContactInfo.backgroundColor) {
     const success = (await db

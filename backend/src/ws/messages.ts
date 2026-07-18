@@ -43,6 +43,9 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
   if (!contactUsers.find(contactUser => contactUser.userId === senderWs.userId)) {
     return;
   }
+  if (contactUsers.find(contactUser => contactUser.blocked)) {
+    return;
+  }
   
   const [savedMsg] = await db  
     .insert(messageTable)

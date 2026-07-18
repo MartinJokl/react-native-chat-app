@@ -1,6 +1,7 @@
+import ContactContext from "@/contexts/ContactContext";
 import { colors, globalStyles } from "@/styles/global";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -9,6 +10,8 @@ type Props = {
 }
 
 export default function ChatInput({ sendMessage }: Props) {
+  const contact = useContext(ContactContext);
+  const blocked = (contact?.myInfo.blocked || contact?.otherUser.blocked) ?? true;
   
   const insets = useSafeAreaInsets();
   
@@ -34,7 +37,7 @@ export default function ChatInput({ sendMessage }: Props) {
           value={textInput}
           multiline={true}
           />
-        <TouchableOpacity onPress={onSendMessage} style={styles.sendButton} disabled={textInput === ''}>
+        <TouchableOpacity onPress={onSendMessage} style={styles.sendButton} disabled={textInput === '' || blocked}>
           <Ionicons name="send" size={36} color={colors.bgDark} />
         </TouchableOpacity>
       </View>
