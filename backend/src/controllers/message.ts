@@ -14,8 +14,9 @@ export async function getMessages(req: Request<IdNumberParams, {}, {}, MessagesR
   const user = req.user;
 
   const contactId = req.params.id;
-  const offset = req.query.offset ?? 0;
+  const page = req.query.page ?? 1;
   const limit = req.query.limit ?? 30;
+  const offset = (page - 1) * limit;
 
   const hasAccess: boolean = (await db
     .select()
