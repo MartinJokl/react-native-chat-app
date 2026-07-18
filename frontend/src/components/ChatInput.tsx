@@ -23,7 +23,7 @@ export default function ChatInput({ sendMessage }: Props) {
     <KeyboardAvoidingView 
       style={styles.pushTop} 
       behavior="padding"
-      keyboardVerticalOffset={65} 
+      keyboardVerticalOffset={-insets.bottom} 
     >
       <View style={[styles.inputContainer, { paddingBottom: insets.bottom + styles.inputContainer.padding }]}>
 
