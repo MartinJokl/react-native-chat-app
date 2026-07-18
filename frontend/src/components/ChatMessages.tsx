@@ -44,11 +44,6 @@ export default function ChatMessages({ fetchedMessages, newMessages }: Props) {
     setIsCloseToBottom(true);
   }, []);
 
-  useEffect(() => {
-    
-  }, [newMessages]);
-
-
   function checkBottomCloseness({ layoutMeasurement, contentOffset, contentSize }: any) {
     const paddingToBottom = 200;
     const close = layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom;
