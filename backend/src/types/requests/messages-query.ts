@@ -1,6 +1,6 @@
 
 
 export type MessagesRequestQuery = {
-  limit?: number,
-  page?: number
+  limit?: string,
+  page?: string
 }
