@@ -29,7 +29,7 @@ app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
 
-// app.use((req, res, next) => setTimeout(next, 1000)); // Test slower connection DONT FORGET TO REMOVE
+app.use((req, res, next) => setTimeout(next, 1000)); // Test slower connection DONT FORGET TO REMOVE
 
 app.use(authMiddleware);
 

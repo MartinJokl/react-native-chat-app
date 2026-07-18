@@ -6,13 +6,14 @@ import { authClient } from "@/utils/auth-client";
 import { useContext, useEffect, useRef, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import ContactContext from "@/contexts/ContactContext";
+import { useQuery } from "@tanstack/react-query";
+import { queryAuthenticated } from "@/utils/fetch";
 
 type Props = {
-  fetchedMessages: FetchMessage[] | undefined;
   newMessages: NewMessage[];
 }
 
-export default function ChatMessages({ fetchedMessages, newMessages }: Props) {
+export default function ChatMessages({ newMessages }: Props) {
   const { data: session } = authClient.useSession();
 
   const [isCloseToBottom, setIsCloseToBottom] = useState<boolean>();
@@ -21,6 +22,12 @@ export default function ChatMessages({ fetchedMessages, newMessages }: Props) {
   const scrollView = useRef<ScrollView>(null);
 
   const contact = useContext(ContactContext);
+
+  const { data: fetchedMessages } = useQuery({
+    queryKey: ['messages', contact?.contact.id],
+    queryFn: () => queryAuthenticated<FetchMessage[]>(`/api/messages/${contact!.contact.id}?limit=100`),
+    enabled: !!contact,
+  });
 
   function scrollToBottom(animated: boolean) {
     scrollView.current?.scrollToEnd({
@@ -42,7 +49,7 @@ export default function ChatMessages({ fetchedMessages, newMessages }: Props) {
   useEffect(() => {
     scrollToBottom(false);
     setIsCloseToBottom(true);
-  }, []);
+  }, [fetchedMessages]);
 
   function checkBottomCloseness({ layoutMeasurement, contentOffset, contentSize }: any) {
     const paddingToBottom = 200;

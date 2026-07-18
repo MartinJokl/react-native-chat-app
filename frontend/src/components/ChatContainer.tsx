@@ -18,12 +18,6 @@ export default function ChatContainer() {
 
   const contact = useContext(ContactContext);
   const chatId = contact?.contact.id;
-  
-  const { data: fetchedMessages } = useQuery({
-    queryKey: ['messages', chatId],
-    queryFn: () => queryAuthenticated<FetchMessage[]>(`/api/messages/${chatId}?limit=100`),
-    enabled: !!chatId
-  });
 
   const wsRef = useRef<WebSocket | null>(null);
   const currentTempId = useRef<number>(0);
@@ -155,7 +149,7 @@ export default function ChatContainer() {
 
   return (
     <>
-      <ChatMessages fetchedMessages={fetchedMessages} newMessages={newMessages} />
+      <ChatMessages newMessages={newMessages} />
       <ChatInput sendMessage={sendMessage} />
     </>
   )
