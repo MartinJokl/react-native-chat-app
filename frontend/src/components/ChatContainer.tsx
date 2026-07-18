@@ -3,30 +3,33 @@ import { ClientWsMessage, ServerWsContactChangeMessage, ServerWsMessage, ServerW
 import { wsUrl } from "@/utils/base-url";
 import { fetchAuthenticated, queryAuthenticated } from "@/utils/fetch";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import ChatInput from "./ChatInput";
 import ChatMessages from "./ChatMessages";
+import ContactContext from "@/contexts/ContactContext";
 
-type Props = {
-  chatId: number
-}
 
 const pongMessage: string = JSON.stringify({ type: 'pong' });
 
-export default function ChatContainer({ chatId }: Props) {
+export default function ChatContainer() {
   const queryClient = useQueryClient();
 
   const [newMessages, setNewMessages] = useState<NewMessage[]>([]);
+
+  const contact = useContext(ContactContext);
+  const chatId = contact?.contact.id;
   
   const { data: fetchedMessages } = useQuery({
     queryKey: ['messages', chatId],
-    queryFn: () => queryAuthenticated<FetchMessage[]>(`/api/messages/${chatId}`)
+    queryFn: () => queryAuthenticated<FetchMessage[]>(`/api/messages/${chatId}`),
+    enabled: !!chatId
   });
 
   const wsRef = useRef<WebSocket | null>(null);
   const currentTempId = useRef<number>(0);
 
   function sendMessage(content: string) {
+    if (!chatId) return;
     if (wsRef.current && wsRef.current.OPEN) {
       currentTempId.current++;
       const toSend: ClientWsMessage = {

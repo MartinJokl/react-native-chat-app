@@ -1,4 +1,6 @@
+import ContactContext from "@/contexts/ContactContext";
 import { colors, globalStyles } from "@/styles/global";
+import { useContext } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 
@@ -9,11 +11,15 @@ type Props = {
 }
 
 export default function ChatMessage({ messageSender, children, sent }: Props) {
-
+  const contact = useContext(ContactContext);
 
   if (messageSender === 'system') {
+    const bgColor = contact?.contact.backgroundColor ?? '000000';
+    const colorChannels = [0, 2, 4].map((number) => parseInt(bgColor.substring(number, number + 2), 16));
+    const bright = colorChannels.reduce((a, b) => Math.max(a, b)) > 160;
+
     return (
-      <Text style={globalStyles.subTitle}>
+      <Text style={[styles.systemMessage, { color: bright ? 'black' : 'white' }]}>
         {children}
       </Text>
     )
@@ -60,5 +66,9 @@ const styles = StyleSheet.create({
   otherMessageText: {
     ...styleBases.messageTextBase,
     color: colors.text,
+  },
+  systemMessage: {
+    ...styleBases.messageTextBase,
+    textAlign: 'center',
   }
 });

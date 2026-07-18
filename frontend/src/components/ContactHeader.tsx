@@ -1,15 +1,13 @@
+import ContactContext from "@/contexts/ContactContext";
 import { colors } from "@/styles/global";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
+import { useContext } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-type Props = {
-  chatName: string;
-  chatId: number;
-} 
 
-export default function ContactHeader({ chatName, chatId }: Props) {
+export default function ContactHeader() {
   const insets = useSafeAreaInsets();
 
   const router = useRouter();
@@ -21,16 +19,27 @@ export default function ContactHeader({ chatName, chatId }: Props) {
     }
     router.replace("/");
   }
+
+  const contact = useContext(ContactContext);
   
   return (
     <View style={[styles.headerContainer, { paddingTop: Math.max(insets.top, styles.headerContainer.paddingVertical)}]}>
       <TouchableOpacity onPress={goBack} style={styles.headerButton}>
         <Ionicons name="arrow-back" size={24} color={colors.text} />
       </TouchableOpacity>
-      <Text style={styles.contactName}>{chatName}</Text>
-      <TouchableOpacity onPress={() => router.push(`/chat/${chatId}/manage`)} style={styles.headerButton}>
-        <Ionicons name="ellipsis-vertical" size={24} color={colors.text} />
-      </TouchableOpacity>
+      {contact === undefined
+      ? (
+        <Text style={styles.contactName}>Loading...</Text>
+      ) : (
+      <>
+        <Text style={styles.contactName}>
+          {contact.myInfo.customName || contact.otherUser.displayname}
+        </Text>
+        <TouchableOpacity onPress={() => router.push(`/chat/${contact.contact.id}/manage`)} style={styles.headerButton}>
+          <Ionicons name="ellipsis-vertical" size={24} color={colors.text} />
+        </TouchableOpacity>
+      </>
+      )}
     </View>
   );
 }

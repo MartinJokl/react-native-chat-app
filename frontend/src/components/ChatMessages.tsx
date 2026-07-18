@@ -3,8 +3,9 @@ import { FetchMessage, NewMessage } from "@/types/message";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import ChatMessage from "./ChatMessage";
 import { authClient } from "@/utils/auth-client";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import ContactContext from "@/contexts/ContactContext";
 
 type Props = {
   fetchedMessages: FetchMessage[] | undefined;
@@ -18,6 +19,8 @@ export default function ChatMessages({ fetchedMessages, newMessages }: Props) {
   const [buttonGlow, setButtonGlow] = useState(false);
 
   const scrollView = useRef<ScrollView>(null);
+
+  const contact = useContext(ContactContext);
 
   function scrollToBottom(animated: boolean) {
     scrollView.current?.scrollToEnd({
@@ -58,44 +61,48 @@ export default function ChatMessages({ fetchedMessages, newMessages }: Props) {
       <Text style={globalStyles.subTitle}>Loading...</Text>
     )
   }
+  
   return (
-    <View style={{ flex: 1}}>
-    <ScrollView 
-      showsVerticalScrollIndicator={true} 
-      ref={scrollView}
-      onScroll={({ nativeEvent }) => checkBottomCloseness(nativeEvent)}
-      scrollEventThrottle={16} // tohle zvazit jeste
-    >
-      {fetchedMessages.map(message => {
-        let messageSender: 'other' | 'system' | 'me';
-        if (message.sender === session?.user.id) messageSender = 'me';
-        else if (message.sender === null) messageSender = 'system';
-        else messageSender = 'other';
-        return (
+    <View style={{ 
+      flex: 1, 
+      backgroundColor: contact?.contact.backgroundColor.padStart(7, '#') ?? colors.bgDark 
+    }}>
+      <ScrollView 
+        showsVerticalScrollIndicator={true} 
+        ref={scrollView}
+        onScroll={({ nativeEvent }) => checkBottomCloseness(nativeEvent)}
+        scrollEventThrottle={16} // tohle zvazit jeste
+      >
+        {fetchedMessages.map(message => {
+          let messageSender: 'other' | 'system' | 'me';
+          if (message.sender === session?.user.id) messageSender = 'me';
+          else if (message.sender === null) messageSender = 'system';
+          else messageSender = 'other';
+          return (
+            <ChatMessage 
+              key={message.id} 
+              messageSender={messageSender} 
+              sent={true}
+            >
+              {message.content}
+            </ChatMessage>
+          )
+        })}
+        {newMessages.map(message => {
+          let messageSender: 'other' | 'system' | 'me';
+          if (message.myMessage) messageSender = 'me';
+          else if (message.sender === null) messageSender = 'system';
+          else messageSender = 'other';
+          return (
           <ChatMessage 
-            key={message.id} 
+            key={message.myMessage ? message.tempId : message.id} 
             messageSender={messageSender} 
-            sent={true}
+            sent={!message.myMessage || message.sent}
           >
             {message.content}
           </ChatMessage>
-        )
-      })}
-      {newMessages.map(message => {
-        let messageSender: 'other' | 'system' | 'me';
-        if (message.myMessage) messageSender = 'me';
-        else if (message.sender === null) messageSender = 'system';
-        else messageSender = 'other';
-        return (
-        <ChatMessage 
-          key={message.myMessage ? message.tempId : message.id} 
-          messageSender={messageSender} 
-          sent={!message.myMessage || message.sent}
-        >
-          {message.content}
-        </ChatMessage>
-      )})}
-    </ScrollView>
+        )})}
+      </ScrollView>
     {isCloseToBottom || (
       <TouchableOpacity 
         style={[styles.scrollToBottomButton, buttonGlow && { backgroundColor: colors.success }]} 
