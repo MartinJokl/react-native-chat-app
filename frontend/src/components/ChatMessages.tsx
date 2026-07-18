@@ -15,7 +15,7 @@ type Props = {
 export default function ChatMessages({ fetchedMessages, newMessages }: Props) {
   const { data: session } = authClient.useSession();
 
-  const [isCloseToBottom, setIsCloseToBottom] = useState(true);
+  const [isCloseToBottom, setIsCloseToBottom] = useState<boolean>();
   const [buttonGlow, setButtonGlow] = useState(false);
 
   const scrollView = useRef<ScrollView>(null);
@@ -24,23 +24,28 @@ export default function ChatMessages({ fetchedMessages, newMessages }: Props) {
 
   function scrollToBottom(animated: boolean) {
     scrollView.current?.scrollToEnd({
-      animated: true
+      animated
     });
   }
 
   useEffect(() => {
-    if (!isCloseToBottom) return;
-    scrollToBottom(true);
+    if (isCloseToBottom === undefined) 
+      return;
+    if (isCloseToBottom) {
+      scrollToBottom(true);
+    }
+    else {
+      setButtonGlow(true);
+    }
   }, [newMessages]);
 
   useEffect(() => {
     scrollToBottom(false);
+    setIsCloseToBottom(true);
   }, []);
 
   useEffect(() => {
-    if (!isCloseToBottom) {
-      setButtonGlow(true);
-    }
+    
   }, [newMessages]);
 
 
@@ -70,8 +75,8 @@ export default function ChatMessages({ fetchedMessages, newMessages }: Props) {
       <ScrollView 
         showsVerticalScrollIndicator={true} 
         ref={scrollView}
-        onScroll={({ nativeEvent }) => checkBottomCloseness(nativeEvent)}
-        scrollEventThrottle={16} // tohle zvazit jeste
+        onMomentumScrollEnd={({ nativeEvent }) => checkBottomCloseness(nativeEvent)}
+        onScrollEndDrag={({ nativeEvent }) => checkBottomCloseness(nativeEvent)}
       >
         {fetchedMessages.map(message => {
           let messageSender: 'other' | 'system' | 'me';

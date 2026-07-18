@@ -21,7 +21,7 @@ export default function ChatContainer() {
   
   const { data: fetchedMessages } = useQuery({
     queryKey: ['messages', chatId],
-    queryFn: () => queryAuthenticated<FetchMessage[]>(`/api/messages/${chatId}`),
+    queryFn: () => queryAuthenticated<FetchMessage[]>(`/api/messages/${chatId}?limit=`),
     enabled: !!chatId
   });
 
