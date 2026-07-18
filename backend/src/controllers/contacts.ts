@@ -108,6 +108,8 @@ export async function updateContact(req: Request<IdNumberParams, {}, UpdateConta
           eq(contactUser.contactId, contactId)
         )
       );
+    
+    
   }
   if (newContactInfo && newContactInfo.backgroundColor) {
     const success = (await db

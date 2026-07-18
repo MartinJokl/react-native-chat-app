@@ -1,6 +1,6 @@
 import { colors, globalStyles } from "@/styles/global";
 import { FetchMessage, FetchMessageResponse, NewMessage } from "@/types/message";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import ChatMessage from "./ChatMessage";
 import { authClient } from "@/utils/auth-client";
 import { useContext, useEffect, useRef, useState } from "react";
@@ -21,20 +21,24 @@ export default function ChatMessages({ newMessages }: Props) {
   const [buttonGlow, setButtonGlow] = useState(false);
 
   const scrollView = useRef<ScrollView>(null);
-  const lastView = useRef<View>(null);
 
   const contact = useContext(ContactContext);
 
+  const startingDate = useRef(Date.now());
+
   const { data, hasNextPage, isFetchingNextPage, fetchNextPage, isPending } = useInfiniteQuery({
     queryKey: ['messages', contact?.contact.id],
-    queryFn: ({ pageParam }) => 
-      queryAuthenticated<FetchMessageResponse>(`/api/messages/${contact!.contact.id}?limit=${30}&page=${pageParam}`),
+    queryFn: ({ pageParam }) => {
+      isPrepending.current = true;
+      return queryAuthenticated<FetchMessageResponse>(
+        `/api/messages/${contact!.contact.id}?limit=${30}&page=${pageParam}&upto=${startingDate.current}`);
+    },
     enabled: !!contact,
     initialPageParam: 1,
-    getNextPageParam: (lastPage, allPages, lastPageParam) =>{
+    getNextPageParam: (lastPage, allPages, lastPageParam) => {
       return lastPage.hasNextPage ? lastPageParam + 1 : undefined;
     },
-    
+    placeholderData: undefined
   });
   
   function scrollToBottom(animated: boolean) {
@@ -42,14 +46,6 @@ export default function ChatMessages({ newMessages }: Props) {
       animated
     });
   }
-
-  useEffect(() => 
-    () => { // only remember the first one, so it does not refetch all pages when user comes back
-      queryClient.setQueryData(['messages', contact?.contact.id], () => ({
-        pages: [data?.pages[0]],
-        pageParams: [data?.pageParams[0]],
-      }));
-  }, [])
   
   useEffect(() => {
     if (isCloseToBottom === undefined) 
@@ -67,16 +63,6 @@ export default function ChatMessages({ newMessages }: Props) {
     setIsCloseToBottom(true);
   }, [isPending]);
 
-  useEffect(() => {
-    if (data) {
-      scrollView.current?.scrollTo({
-        y: lastView.current?.clientHeight,
-        animated: false
-      });
-    }
-  }, [data])
-    
-    
   function checkCloseness({ layoutMeasurement, contentOffset, contentSize }: any) {
     const paddingToBottom = 200;
     const closeToBottom = layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom;
@@ -93,10 +79,29 @@ export default function ChatMessages({ newMessages }: Props) {
       fetchNextPage();
     }
   }
+
+  const [contentHeight, setContentHeight] = useState(0);
+  const isPrepending = useRef(false);
+  useEffect(() => {
+    isPrepending.current = false;
+  }, [newMessages])
+
+  function handleContentSizeChange(width: number, height: number) {
+    if (Platform.OS !== 'web' || !isPrepending.current) return;
+    if (contentHeight > 0 && height > contentHeight) {
+      const heightDifference = height - contentHeight;
+
+      scrollView.current?.scrollTo({
+        y: heightDifference,
+        animated: false,
+      });
+    }
+    setContentHeight(height);
+  };
     
     
-  const fetchedPages = data?.pages.toReversed().map(page => page.messages.toReversed());
-  if (fetchedPages === undefined) {
+  const fetchedMessages = data?.pages.toReversed().flatMap(page => page.messages.toReversed());
+  if (fetchedMessages === undefined) {
     return (
       <Text style={globalStyles.subTitle}>Loading...</Text>
     )
@@ -116,29 +121,29 @@ export default function ChatMessages({ newMessages }: Props) {
         */
         onScroll={({ nativeEvent }) => checkCloseness(nativeEvent)}
         scrollEventThrottle={16}
+        onContentSizeChange={handleContentSizeChange} // for web
+        maintainVisibleContentPosition={{
+          minIndexForVisible: 1
+        }}
       >
         <ChatMessage messageSender="system" sent={true} transparent={!isFetchingNextPage}>
           Loading...
         </ChatMessage>
-        {fetchedPages.map((fetchedMessages, index) => (
-          <View ref={index === 0 ? lastView : null} key={fetchedMessages[0].id}>
-            {fetchedMessages.map(message => {
-              let messageSender: 'other' | 'system' | 'me';
-              if (message.sender === session?.user.id) messageSender = 'me';
-              else if (message.sender === null) messageSender = 'system';
-              else messageSender = 'other';
-              return (
-                <ChatMessage 
-                  key={`f${message.id}`} 
-                  messageSender={messageSender} 
-                  sent={true}
-                >
-                  {message.content}
-                </ChatMessage>
-              )
-            })}
-          </View>
-        ))}
+        {fetchedMessages.map(message => {
+          let messageSender: 'other' | 'system' | 'me';
+          if (message.sender === session?.user.id) messageSender = 'me';
+          else if (message.sender === null) messageSender = 'system';
+          else messageSender = 'other';
+          return (
+            <ChatMessage 
+              key={`f${message.id}`} 
+              messageSender={messageSender} 
+              sent={true}
+            >
+              {message.content}
+            </ChatMessage>
+          )
+        })}
         {newMessages.map(message => {
           let messageSender: 'other' | 'system' | 'me';
           if (message.myMessage) messageSender = 'me';

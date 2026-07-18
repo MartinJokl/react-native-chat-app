@@ -1,9 +1,8 @@
 import type { Request, Response } from "express";
-import type { IdParams } from "../types/requests/id-params.ts";
 import type { MessagesRequestQuery } from "../types/requests/messages-query.ts";
 import db from "../db/db.ts";
 import { contactUser, message } from "../db/schema/schema.ts";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, lt } from "drizzle-orm";
 import type { IdNumberParams } from "../types/requests/id-number-params.ts";
 import UnauthorizedError from "../errors/unauthorized.ts";
 import type { MessageResponseBody } from "../types/responses/message-body.ts";
@@ -17,6 +16,7 @@ export async function getMessages(req: Request<IdNumberParams, {}, {}, MessagesR
   const page = Number(req.query.page ?? 1);
   const limit = Number(req.query.limit ?? 30);
   const offset = (page - 1) * limit;
+  const upto = new Date(Number(req.query.upto ?? Date.now()));
 
   const hasAccess: boolean = (await db
     .select()
@@ -43,7 +43,10 @@ export async function getMessages(req: Request<IdNumberParams, {}, {}, MessagesR
     })
     .from(message)
     .where(
-      eq(message.contactId, contactId),
+      and(
+        eq(message.contactId, contactId),
+        lt(message.createdAt, upto)
+      )
     )
     .orderBy(desc(message.createdAt))
     .offset(offset)
