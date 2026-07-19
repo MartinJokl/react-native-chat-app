@@ -3,16 +3,16 @@ import type { MessagesRequestQuery } from "../types/requests/messages-query.ts";
 import db from "../db/db.ts";
 import { contactUser, message } from "../db/schema/schema.ts";
 import { eq, and, desc, lt } from "drizzle-orm";
-import type { IdNumberParams } from "../types/requests/id-number-params.ts";
+import type { IdParams } from "../types/requests/id-params.ts";
 import UnauthorizedError from "../errors/unauthorized.ts";
 import type { MessageResponseBody } from "../types/responses/message-body.ts";
 
 
 
-export async function getMessages(req: Request<IdNumberParams, {}, {}, MessagesRequestQuery>, res: Response<MessageResponseBody>) {
+export async function getMessages(req: Request<IdParams, {}, {}, MessagesRequestQuery>, res: Response<MessageResponseBody>) {
   const user = req.user;
 
-  const contactId = req.params.id;
+  const contactId = Number(req.params.id);
   const page = Number(req.query.page ?? 1);
   const limit = Number(req.query.limit ?? 30);
   const offset = (page - 1) * limit;

@@ -2,9 +2,8 @@ import type { Request, Response } from "express";
 import type { NotificationTokenRequestBody } from "../types/requests/notification-token-body.ts";
 import db from "../db/db.ts";
 import { notificationPushToken } from "../db/schema/schema.ts";
-import type { IdParams } from "../types/requests/id-params.ts";
 import { and, eq } from "drizzle-orm";
-import type { IdNumberParams } from "../types/requests/id-number-params.ts";
+import type { IdParams } from "../types/requests/id-params.ts";
 import type { IdResponseBody } from "../types/responses/id-body.ts";
 
 
@@ -48,9 +47,9 @@ export async function deleteNotificationToken(req: Request<IdParams>, res: Respo
   
   res.status(204).send();
 }
-export async function updateNotificationToken(req: Request<IdNumberParams, {}, NotificationTokenRequestBody>, res: Response) {
+export async function updateNotificationToken(req: Request<IdParams, {}, NotificationTokenRequestBody>, res: Response) {
   const user = req.user;
-  const id = req.params.id;
+  const id = Number(req.params.id);
   const token = req.body.token;
 
   await db

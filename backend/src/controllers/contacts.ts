@@ -5,11 +5,10 @@ import { user as userTable } from '../db/schema/auth-schema.ts'
 import { and, eq, exists, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { FullContactResponseBody, FullContactsResponseBody } from "../types/responses/full-contacts-body.ts";
-import type { IdParams } from "../types/requests/id-params.ts";
 import BadRequestError from "../errors/bad-request.ts";
 import NotFoundError from "../errors/not-found.ts";
 import type { UpdateContactRequestBody } from "../types/requests/update-contact-body.ts";
-import type { IdNumberParams } from "../types/requests/id-number-params.ts";
+import type { IdParams } from "../types/requests/id-params.ts";
 import { sendContactInfoChange } from "../ws/messages.ts";
 
 
@@ -50,9 +49,9 @@ export async function getAllContacts(req: Request, res: Response<FullContactsRes
   res.status(200).json(response);
 }
 
-export async function getContact(req: Request<IdNumberParams>, res: Response<FullContactResponseBody>) {
+export async function getContact(req: Request<IdParams>, res: Response<FullContactResponseBody>) {
   const user = req.user;
-  const contactId = req.params.id;
+  const contactId = Number(req.params.id);
 
   const otherContactUser = alias(contactUser, "otherContactUser");
   const response = await db
@@ -91,9 +90,9 @@ export async function getContact(req: Request<IdNumberParams>, res: Response<Ful
   res.status(200).json(response[0]);
 }
 
-export async function updateContact(req: Request<IdNumberParams, {}, UpdateContactRequestBody>, res: Response) {
+export async function updateContact(req: Request<IdParams, {}, UpdateContactRequestBody>, res: Response) {
   const user = req.user;
-  const contactId = req.params.id;
+  const contactId = Number(req.params.id);
 
   const myNewInfo = req.body.myInfo;
   const newContactInfo = req.body.contact;
@@ -164,9 +163,9 @@ export async function updateContact(req: Request<IdNumberParams, {}, UpdateConta
   res.status(204).send();
 }
 
-export async function deleteContact(req: Request<IdNumberParams>, res: Response) {
+export async function deleteContact(req: Request<IdParams>, res: Response) {
   const user = req.user;
-  const contactId = req.params.id;
+  const contactId = Number(req.params.id);
 
   await db
     .delete(contact)

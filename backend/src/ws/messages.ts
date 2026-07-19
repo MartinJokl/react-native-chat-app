@@ -19,10 +19,13 @@ export async function sendContactInfoChange(content: string, contact: number, cr
     );
   
   wss.clients.forEach(ws => {
-    if (contactUsers.find(contactUser => contactUser.userId === ws.user.id)) {
+    console.log(typeof ws.contactId);
+    console.log(typeof contact);
+    console.log(ws.contactId === contact);
+    if (contactUsers.find(contactUser => contactUser.userId === ws.user.id) && ws.contactId === contact) {
+      console.log('in');
       const toSend: ServerWsMessage = {
         type: 'contact-change',
-        contact,
         content,
         createdAt,
         id
@@ -46,7 +49,7 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
     .from(contactUserTable)
     .where(
       and(
-        eq(contactUserTable.contactId, message.contact)
+        eq(contactUserTable.contactId, senderWs.contactId)
       )
     )
     .leftJoin(notificationPushTokenTable, eq(contactUserTable.userId, notificationPushTokenTable.userId));
@@ -61,7 +64,7 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
   const [savedMsg] = await db  
     .insert(messageTable)
     .values({
-      contactId: message.contact,
+      contactId: senderWs.contactId,
       senderId: senderWs.user.id,
       content: message.content
     })
@@ -76,7 +79,7 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
     if (contactUser.notification === null) 
       continue;
     if (contactUser.notification.platform === 'android') {
-      sendNotification(contactUser.notification.token, message.contact, title, body);
+      sendNotification(contactUser.notification.token, senderWs.contactId, title, body);
     }
     else if (contactUser.notification.platform === 'ios') {
       
@@ -84,20 +87,18 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
   }
 
   wss.clients.forEach(ws => {
-    if (ws.user.id === senderWs.user.id) {
+    if (ws.user.id === senderWs.user.id && ws.contactId === senderWs.contactId) {
       const toSend: ServerWsMessage = {
         type: "sent",
-        contact: message.contact,
         tempId: message.tempId,
         id: savedMsg.id
       }
       ws.send(JSON.stringify(toSend))
     }
-    else if (contactUsers.find(contactUser => contactUser.userId === ws.user.id)) {
+    else if (contactUsers.find(contactUser => contactUser.userId === ws.user.id) && ws.contactId === senderWs.contactId) {
       const toSend: ServerWsMessage = {
         type: 'msg',
         sender: senderWs.user.id,
-        contact: message.contact,
         content: message.content,
         id: savedMsg.id,
         createdAt: savedMsg.createdAt

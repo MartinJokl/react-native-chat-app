@@ -27,7 +27,6 @@ export default function ChatContainer() {
       currentTempId.current++;
       const toSend: ClientWsMessage = {
         type: 'msg',
-        contact: chatId,
         content: content,
         tempId: currentTempId.current
       }
@@ -59,7 +58,6 @@ export default function ChatContainer() {
     }
 
     function handleMessage(message: ServerWsMessageMessage) { 
-      if (message.contact != chatId) return;
       setNewMessages(newMessages => [
         ...newMessages,
         {
@@ -72,7 +70,6 @@ export default function ChatContainer() {
       ]);
     }
     function handleSent(sentMessage: ServerWsSentMessage) {
-      if (sentMessage.contact != chatId) return;
       setNewMessages(newMessages => {
         for (let i = newMessages.length - 1; i >= 0; i--) {
           const currentMsg = newMessages[i];
@@ -92,8 +89,6 @@ export default function ChatContainer() {
       })
     }
     function handleContactChange(message: ServerWsContactChangeMessage) {
-      if (message.contact != chatId) return;
-
       setNewMessages(newMessages => [
         ...newMessages,
         {
@@ -114,7 +109,7 @@ export default function ChatContainer() {
       clearTimeout(pingTimeout);
       const { data: { ticket } } = await fetchAuthenticated<{ ticket: string }>("/api/ws-auth-ticket", "POST");
       if (!allowConnect) return;
-      wsRef.current = new WebSocket(`${wsUrl}?authTicket=${ticket}`);
+      wsRef.current = new WebSocket(`${wsUrl}/${chatId}?authTicket=${ticket}`);
 
       wsRef.current.onmessage = ({ data }) => {
         const message: ServerWsMessage = JSON.parse(data);

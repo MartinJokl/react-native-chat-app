@@ -8,7 +8,6 @@ export type ClientWsMessageMessage = {
   type: 'msg';
   content: string;
   tempId: number;
-  contact: number;
 }
 
 export type ServerWsMessage =
@@ -24,7 +23,6 @@ export type ServerWsPingMessage = {
 export type ServerWsMessageMessage = {
   type: 'msg';
   content: string;
-  contact: number;
   sender: string;
   id: number;
   createdAt: Date;
@@ -32,7 +30,6 @@ export type ServerWsMessageMessage = {
 
 export type ServerWsSentMessage = {
   type: 'sent';
-  contact: number;
   tempId: number;
   id: number;
 }
@@ -40,7 +37,6 @@ export type ServerWsSentMessage = {
 export type ServerWsContactChangeMessage = {
   type: "contact-change";
   content: string;
-  contact: number;
   createdAt: Date;
   id: number;
 }
