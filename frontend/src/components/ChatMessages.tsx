@@ -98,7 +98,6 @@ export default function ChatMessages({ newMessages }: Props) {
     if (contentHeight > 0 && height > contentHeight) {
       const heightDifference = height - contentHeight;
 
-      console.log(heightDifference);
       setTimeout(() => {
         scrollView.current?.scrollTo({
           y: heightDifference,
