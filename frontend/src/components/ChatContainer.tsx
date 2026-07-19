@@ -6,7 +6,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useContext, useEffect, useRef, useState } from "react";
 import ChatInput from "./ChatInput";
 import ChatMessages from "./ChatMessages";
-import { ContactIdContext } from "@/contexts/ContactContext";
+import { ContactContext, ContactIdContext } from "@/contexts/ContactContext";
+import { AppState } from "react-native";
+import { showNotification } from "@/utils/notifications";
 
 
 const pongMessage: string = JSON.stringify({ type: 'pong' });
@@ -16,6 +18,7 @@ export default function ChatContainer() {
 
   const [newMessages, setNewMessages] = useState<NewMessage[]>([]);
 
+  const contact = useContext(ContactContext);
   const chatId = useContext(ContactIdContext);
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -58,6 +61,14 @@ export default function ChatContainer() {
     }
 
     function handleMessage(message: ServerWsMessageMessage) { 
+      if (AppState.currentState !== 'active') {
+        const title = `${contact?.myInfo.customName || contact?.otherUser.displayname} sent you a message`;
+        const maxMessageLengthToShow = 80;
+        const body = message.content.length <= maxMessageLengthToShow
+          ? message.content
+          : `${message.content.substring(0, maxMessageLengthToShow - 3)}...`;
+        showNotification(title, body, chatId!);
+      }
       setNewMessages(newMessages => [
         ...newMessages,
         {

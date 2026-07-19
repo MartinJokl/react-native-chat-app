@@ -138,3 +138,16 @@ export async function getNotificationsEnabled(): Promise<boolean> {
 export function getNotificationsEnabledSync(): boolean {
   return SecureStore.getItem(enableNotificationsKey) !== 'false';
 }
+
+export function showNotification(title: string, body: string, contactId: number) {
+  Notifications.scheduleNotificationAsync({
+    content: {
+      title,
+      body,
+      data: {
+        url: `/chat/${contactId}`
+      }
+    },
+    trigger: null,
+  });
+}

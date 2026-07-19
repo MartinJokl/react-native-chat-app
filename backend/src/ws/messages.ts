@@ -70,7 +70,33 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
     })
     .returning();
   
+  const wsRecievers: string[] = [];
+  wss.clients.forEach(ws => {
+    if (ws.user.id === senderWs.user.id && ws.contactId === senderWs.contactId) {
+      const toSend: ServerWsMessage = {
+        type: "sent",
+        tempId: message.tempId,
+        id: savedMsg.id
+      }
+      ws.send(JSON.stringify(toSend));
+      wsRecievers.push(ws.user.id);
+    }
+    else if (contactUsers.find(contactUser => contactUser.userId === ws.user.id) && ws.contactId === senderWs.contactId) {
+      const toSend: ServerWsMessage = {
+        type: 'msg',
+        sender: senderWs.user.id,
+        content: message.content,
+        id: savedMsg.id,
+        createdAt: savedMsg.createdAt
+      }
+      ws.send(JSON.stringify(toSend));
+      wsRecievers.push(ws.user.id);
+    }
+  });
+
   for (const contactUser of contactUsers) {
+    if (wsRecievers.includes(contactUser.userId))
+      return;
     const title = `${contactUser.customName || senderWs.user.displayname} sent you a message`;
     const maxMessageLengthToShow = 80;
     const body = message.content.length <= maxMessageLengthToShow 
@@ -85,28 +111,6 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
       
     }
   }
-
-  wss.clients.forEach(ws => {
-    if (ws.user.id === senderWs.user.id && ws.contactId === senderWs.contactId) {
-      const toSend: ServerWsMessage = {
-        type: "sent",
-        tempId: message.tempId,
-        id: savedMsg.id
-      }
-      ws.send(JSON.stringify(toSend))
-    }
-    else if (contactUsers.find(contactUser => contactUser.userId === ws.user.id) && ws.contactId === senderWs.contactId) {
-      const toSend: ServerWsMessage = {
-        type: 'msg',
-        sender: senderWs.user.id,
-        content: message.content,
-        id: savedMsg.id,
-        createdAt: savedMsg.createdAt
-      }
-      ws.send(JSON.stringify(toSend));
-    }
-  });
-
 }
 
 
