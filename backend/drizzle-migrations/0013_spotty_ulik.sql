@@ -1,0 +1,1 @@
+ALTER TYPE "public"."notification-platform" RENAME TO "notification_platform";

@@ -5,6 +5,7 @@ import contactRequestsRouter from './routes/contact-requests.ts'
 import constactsRouter from './routes/contacts.ts'
 import messagesRouter from './routes/messages.ts'
 import wsAuthTicketRouter from './routes/ws-auth-ticket.ts'
+import notificationTokenRouter from './routes/notification-token.ts'
 import authMiddleware from './middleware/auth.ts';
 import ErrorHandlerMiddleware from './middleware/error-handler.ts';
 import cors from "cors";
@@ -29,7 +30,7 @@ app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
 
-app.use((req, res, next) => setTimeout(next, 1000)); // Test slower connection DONT FORGET TO REMOVE
+// app.use((req, res, next) => setTimeout(next, 1000)); // Test slower connection DONT FORGET TO REMOVE
 
 app.use(authMiddleware);
 
@@ -37,6 +38,7 @@ app.use('/api/contact-requests', contactRequestsRouter);
 app.use('/api/contacts', constactsRouter);
 app.use('/api/messages', messagesRouter);
 app.use('/api/ws-auth-ticket', wsAuthTicketRouter);
+app.use('/api/notification-token', notificationTokenRouter);
 
 app.use(ErrorHandlerMiddleware);
 

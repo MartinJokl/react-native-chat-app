@@ -1,4 +1,4 @@
-import { boolean, inet, integer, pgTable, serial, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
+import { boolean, inet, integer, pgEnum, pgTable, serial, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema.ts";
 import { sql } from "drizzle-orm";
 
@@ -39,4 +39,13 @@ export const wsAuthTicket = pgTable("ws_auth_ticket", {
   userIp: inet().notNull(),
   userId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
   expiresAt: timestamp().notNull().default(sql`NOW() + '10 seconds'::interval`)
+});
+
+export const notificationPlatformEnum = pgEnum('notification_platform', ['android', 'ios']);
+
+export const notificationPushToken = pgTable("notification_push_token", {
+  id: serial().primaryKey(),
+  platform: notificationPlatformEnum().notNull(),
+  userId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
+  token: text().notNull().unique()
 });

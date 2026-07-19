@@ -1,6 +1,9 @@
 import WebSocket from "ws";
 
 export default class UserWebSocket extends WebSocket {
-  userId: string = '';
+  user = {
+    id: '',
+    displayname: ''
+  };
   isAlive: boolean = true;
 }

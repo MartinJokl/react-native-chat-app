@@ -1,10 +1,12 @@
 import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 import EditButton from "@/components/EditButton";
+import NotificationsToggle from "@/components/NotificationsToggle";
 import { colors, globalStyles } from "@/styles/global";
 import { authClient } from "@/utils/auth-client";
+import { disableNotifications } from "@/utils/notifications";
 import { Redirect } from "expo-router";
 import { useState } from "react";
-import { TouchableOpacity, Text, View, StyleSheet } from "react-native";
+import { TouchableOpacity, Text, View, StyleSheet, Switch } from "react-native";
 
 export default function Account() {
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
@@ -17,33 +19,37 @@ export default function Account() {
 
   async function logout() {
     await authClient.signOut();
+    disableNotifications();
   }
   async function deleteAccount() {
     await authClient.deleteUser();
+    disableNotifications();
   }
 
   return (
     <>
+      <NotificationsToggle />
+
       <View style={styles.gridContainer}>
         <View style={styles.gridRow}>
           <Text style={styles.gridLabel}>Username:</Text>
           <Text style={styles.gridValue}>{user.username}</Text>
-          <EditButton redirectPath="/account/change-username" />
+          <EditButton redirectPath="/settings/change-username" />
         </View>
         <View style={styles.gridRow}>
           <Text style={styles.gridLabel}>Display name:</Text>
           <Text style={styles.gridValue}>{user.name}</Text>
-          <EditButton redirectPath="/account/change-displayname" />
+          <EditButton redirectPath="/settings/change-displayname" />
         </View>
         <View style={styles.gridRow}>
           <Text style={styles.gridLabel}>E-mail:</Text>
           <Text style={styles.gridValue}>{user.email}</Text>
-          <EditButton redirectPath="/account/change-email" />
+          <EditButton redirectPath="/settings/change-email" />
         </View>
         <View style={styles.gridRow}>
           <Text style={styles.gridLabel}>Password:</Text>
           <Text style={styles.gridValue}>********</Text>
-          <EditButton redirectPath="/account/change-password" />
+          <EditButton redirectPath="/settings/change-password" />
         </View>
       </View>
 
