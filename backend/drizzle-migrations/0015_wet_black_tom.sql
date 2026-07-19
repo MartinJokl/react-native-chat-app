@@ -1,0 +1,1 @@
+CREATE INDEX "createdAt_idx" ON "message" USING btree ("createdAt");

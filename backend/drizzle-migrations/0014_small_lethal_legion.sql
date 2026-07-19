@@ -1,0 +1,1 @@
+ALTER TABLE "contact_user" ADD COLUMN "lastViewed" timestamp DEFAULT now() NOT NULL;

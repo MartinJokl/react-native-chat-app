@@ -15,6 +15,8 @@ export type FullContact = {
   };
 }
 
+export type FullContactWithNewMessageCount = FullContact & { newMessageCount: number }
+
 export type Contact = {
   id: number;
   backgroundColor: string;

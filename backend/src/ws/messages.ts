@@ -5,6 +5,7 @@ import db from "../db/db.ts";
 import { contactUser as contactUserTable, message as messageTable, notificationPushToken as notificationPushTokenTable } from "../db/schema/schema.ts";
 import { and, eq } from "drizzle-orm";
 import sendNotification from "../notifications/android/send.ts";
+import updateLastViewed from "../utils/update-last-viewed.ts";
 
 const wss = new WebSocketServer<typeof UserWebSocket>({ noServer: true });
 
@@ -18,11 +19,10 @@ export async function sendContactInfoChange(content: string, contact: number, cr
       )
     );
   
+  const recievingContactUsers: number[] = []
   wss.clients.forEach(ws => {
-    console.log(typeof ws.contactId);
-    console.log(typeof contact);
-    console.log(ws.contactId === contact);
-    if (contactUsers.find(contactUser => contactUser.userId === ws.user.id) && ws.contactId === contact) {
+    const contactUser = contactUsers.find(contactUser => contactUser.userId === ws.user.id);
+    if (contactUser && ws.contactId === contact) {
       console.log('in');
       const toSend: ServerWsMessage = {
         type: 'contact-change',
@@ -30,9 +30,11 @@ export async function sendContactInfoChange(content: string, contact: number, cr
         createdAt,
         id
       }
+      recievingContactUsers.push(contactUser.id);
       ws.send(JSON.stringify(toSend));
     }
   });
+  updateLastViewed(recievingContactUsers);
 }
 
 async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocket) {
@@ -41,6 +43,7 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
       userId: contactUserTable.userId,
       blocked: contactUserTable.blocked,
       customName: contactUserTable.customName,
+      id: contactUserTable.id,
       notification: {
         platform: notificationPushTokenTable.platform,
         token: notificationPushTokenTable.token
@@ -54,7 +57,8 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
     )
     .leftJoin(notificationPushTokenTable, eq(contactUserTable.userId, notificationPushTokenTable.userId));
 
-  if (!contactUsers.find(contactUser => contactUser.userId === senderWs.user.id)) {
+  const senderContactUser = contactUsers.find(contactUser => contactUser.userId === senderWs.user.id);
+  if (!senderContactUser) {
     return;
   }
   if (contactUsers.find(contactUser => contactUser.blocked)) {
@@ -70,6 +74,7 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
     })
     .returning();
   
+  const recievingContactUsers: number[] = []
   const wsRecievers: string[] = [];
   wss.clients.forEach(ws => {
     if (ws.user.id === senderWs.user.id && ws.contactId === senderWs.contactId) {
@@ -80,8 +85,11 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
       }
       ws.send(JSON.stringify(toSend));
       wsRecievers.push(ws.user.id);
+      recievingContactUsers.push(senderContactUser.id);
+      return;
     }
-    else if (contactUsers.find(contactUser => contactUser.userId === ws.user.id) && ws.contactId === senderWs.contactId) {
+    const contactUser = contactUsers.find(contactUser => contactUser.userId === ws.user.id);
+    if (contactUser && ws.contactId === senderWs.contactId) {
       const toSend: ServerWsMessage = {
         type: 'msg',
         sender: senderWs.user.id,
@@ -91,8 +99,11 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
       }
       ws.send(JSON.stringify(toSend));
       wsRecievers.push(ws.user.id);
+      recievingContactUsers.push(contactUser.id);
     }
   });
+
+  updateLastViewed(recievingContactUsers);
 
   for (const contactUser of contactUsers) {
     if (wsRecievers.includes(contactUser.userId))
