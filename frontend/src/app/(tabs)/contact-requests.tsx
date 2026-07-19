@@ -1,5 +1,4 @@
-import { Link, useFocusEffect } from "expo-router"
-import { useState } from "react";
+import { Link } from "expo-router"
 import { ContactRequest, ContactRequests } from "@/types/contact-request";
 import { fetchAuthenticated, queryAuthenticated } from "@/utils/fetch";
 import ContactRequestForMe from "@/components/ContactRequestForMe";

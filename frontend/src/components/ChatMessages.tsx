@@ -1,12 +1,12 @@
 import { colors, globalStyles } from "@/styles/global";
-import { FetchMessage, FetchMessageResponse, NewMessage } from "@/types/message";
+import { FetchMessageResponse, NewMessage } from "@/types/message";
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import ChatMessage from "./ChatMessage";
 import { authClient } from "@/utils/auth-client";
 import { useContext, useEffect, useRef, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { ContactContext, ContactIdContext } from "@/contexts/ContactContext";
-import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { queryAuthenticated } from "@/utils/fetch";
 
 type Props = {

@@ -1,14 +1,14 @@
 import ContactMyOptions from "@/components/ContactMyOptions";
 import ContactSharedOptions from "@/components/ContactSharedOptions";
 import DeleteConfirmModal from "@/components/DeleteConfirmModal";
-import { colors, globalStyles } from "@/styles/global";
+import { globalStyles } from "@/styles/global";
 import { FullContact } from "@/types/contact";
 import { fetchAuthenticated, queryAuthenticated } from "@/utils/fetch";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export default function ManageChat() {

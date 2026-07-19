@@ -1,6 +1,5 @@
 import { useFeedbackText } from "@/hooks/useFeedbackText";
 import { colors, globalStyles } from "@/styles/global";
-import { MessageResponse } from "@/types/message-response";
 import { fetchAuthenticated } from "@/utils/fetch";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";

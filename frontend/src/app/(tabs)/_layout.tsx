@@ -1,7 +1,6 @@
 import { colors } from "@/styles/global";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
-import { Text, View } from "react-native";
 
 export default function TabLayout() {
   return (

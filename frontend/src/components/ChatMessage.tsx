@@ -3,7 +3,7 @@ import { colors } from "@/styles/global";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useContext, useEffect, useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import Animated, { Easing, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useSharedValue, withTiming } from "react-native-reanimated";
 
 
 type Props = {

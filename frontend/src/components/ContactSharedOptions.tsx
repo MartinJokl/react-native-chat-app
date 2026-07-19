@@ -3,7 +3,7 @@ import { FullContact } from "@/types/contact";
 import { fetchAuthenticated } from "@/utils/fetch";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, TouchableWithoutFeedback, Touchable } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import ColorPicker, { HueCircular, Panel1 } from "reanimated-color-picker";
 
 type Props = {
