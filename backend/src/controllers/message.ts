@@ -1,11 +1,12 @@
 import type { Request, Response } from "express";
 import type { MessagesRequestQuery } from "../types/requests/messages-query.ts";
 import db from "../db/db.ts";
-import { contactUser, message } from "../db/schema/schema.ts";
+import { contactUser as contactUserTable, message } from "../db/schema/schema.ts";
 import { eq, and, desc, lt } from "drizzle-orm";
 import type { IdParams } from "../types/requests/id-params.ts";
 import UnauthorizedError from "../errors/unauthorized.ts";
 import type { MessageResponseBody } from "../types/responses/message-body.ts";
+import updateLastViewed from "../utils/update-last-viewed.ts";
 
 
 
@@ -18,19 +19,18 @@ export async function getMessages(req: Request<IdParams, {}, {}, MessagesRequest
   const offset = (page - 1) * limit;
   const upto = new Date(Number(req.query.upto ?? Date.now()));
 
-  const hasAccess: boolean = (await db
+  const contactUser = await db
     .select()
-    .from(contactUser)
+    .from(contactUserTable)
     .where(
       and(
-        eq(contactUser.contactId, contactId),
-        eq(contactUser.userId, user.id)
+        eq(contactUserTable.contactId, contactId),
+        eq(contactUserTable.userId, user.id)
       )
     )
-    .limit(1))
-    .length === 1;
+    .limit(1);
 
-  if (!hasAccess) {
+  if (contactUser.length !== 1) {
     throw new UnauthorizedError("You do not have access to this contact");
   }
 
@@ -51,6 +51,8 @@ export async function getMessages(req: Request<IdParams, {}, {}, MessagesRequest
     .orderBy(desc(message.createdAt))
     .offset(offset)
     .limit(limit + 1);
+
+  updateLastViewed([contactUser[0].id]);
 
   res.status(200).json({
     messages: response.slice(0, limit),

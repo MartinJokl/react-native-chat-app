@@ -1,19 +1,23 @@
 import ContactDisplay from "@/components/ContactDisplay";
 import { globalStyles } from "@/styles/global";
-import { FullContact } from "@/types/contact";
+import { FullContactWithNewMessageCount } from "@/types/contact";
 import { authClient } from "@/utils/auth-client";
 import { queryAuthenticated } from "@/utils/fetch";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Redirect, useFocusEffect } from "expo-router";
 import { Text } from 'react-native';
 
 export default function Index() {
   const { data: session } = authClient.useSession();
   
-  const { data: contacts, isPending } = useQuery({
+  const { data: contacts, isPending, refetch } = useQuery({
     queryKey: ['contacts'],
-    queryFn: () => queryAuthenticated<FullContact[]>("/api/contacts")
+    queryFn: () => queryAuthenticated<FullContactWithNewMessageCount[]>("/api/contacts"),
   });
+
+  useFocusEffect(() => {
+    refetch();
+  })
 
   if (session === null) {
     return <Redirect href="/login" />;
@@ -27,7 +31,7 @@ export default function Index() {
   return (
     <>
       {contacts?.map(contact => (
-        <ContactDisplay contact={contact} key={contact.contact.id} />
+        <ContactDisplay contact={contact} key={contact.contact.id} newMessageCount={contact.newMessageCount} />
       ))}
     </>
   );

@@ -1,4 +1,4 @@
-export type FullContactsResponseBody = FullContact[]
+export type FullContactsResponseBody = FullContactWithNewMessageCount[]
 export type FullContactResponseBody = FullContact;
 
 type FullContact = {
@@ -17,3 +17,5 @@ type FullContact = {
     blocked: boolean;
   };
 }
+
+type FullContactWithNewMessageCount = FullContact & { newMessageCount: number }

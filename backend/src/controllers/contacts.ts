@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import db from "../db/db.ts";
 import { contact, contactUser, message } from "../db/schema/schema.ts";
 import { user as userTable } from '../db/schema/auth-schema.ts'
-import { and, eq, exists, ne } from "drizzle-orm";
+import { and, eq, exists, gte, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { FullContactResponseBody, FullContactsResponseBody } from "../types/responses/full-contacts-body.ts";
 import BadRequestError from "../errors/bad-request.ts";
@@ -33,7 +33,13 @@ export async function getAllContacts(req: Request, res: Response<FullContactsRes
         username: userTable.username,
         displayname: userTable.name,
         blocked: otherContactUser.blocked
-      }
+      },
+      newMessageCount: db.$count(message, 
+        and(
+          eq(contact.id, message.contactId),
+          gte(message.createdAt, contactUser.lastViewed)
+        )
+      )
     })
     .from(contactUser)
     .where(
@@ -44,7 +50,7 @@ export async function getAllContacts(req: Request, res: Response<FullContactsRes
     )
     .innerJoin(contact, eq(contactUser.contactId, contact.id))
     .innerJoin(otherContactUser, eq(contact.id, otherContactUser.contactId))
-    .innerJoin(userTable, eq(otherContactUser.userId, userTable.id));
+    .innerJoin(userTable, eq(otherContactUser.userId, userTable.id))
 
   res.status(200).json(response);
 }

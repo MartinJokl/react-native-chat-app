@@ -1,4 +1,4 @@
-import { boolean, inet, integer, pgEnum, pgTable, serial, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
+import { boolean, index, inet, integer, pgEnum, pgTable, serial, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema.ts";
 import { sql } from "drizzle-orm";
 
@@ -23,7 +23,8 @@ export const contactUser = pgTable("contact_user", {
   userId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
   contactId: integer().notNull().references(() => contact.id, { onDelete: 'cascade' }),
   blocked: boolean().notNull().default(false),
-  customName: text()
+  customName: text(),
+  lastViewed: timestamp().defaultNow().notNull()
 });
 
 export const message = pgTable("message", {
@@ -32,7 +33,9 @@ export const message = pgTable("message", {
   contactId: integer().notNull().references(() => contact.id, { onDelete: 'cascade' }),
   content: text().notNull(),
   createdAt: timestamp().defaultNow().notNull(),
-});
+}, (table) => [
+  index("createdAt_idx").on(table.createdAt)
+]);
 
 export const wsAuthTicket = pgTable("ws_auth_ticket", {
   id: varchar({ length: 24 }).primaryKey(),
