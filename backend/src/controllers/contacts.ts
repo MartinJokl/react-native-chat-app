@@ -97,12 +97,12 @@ export async function updateContact(req: Request<IdNumberParams, {}, UpdateConta
 
   const myNewInfo = req.body.myInfo;
   const newContactInfo = req.body.contact;
-  if (myNewInfo && (myNewInfo.blocked !== null || myNewInfo.customName !== null)) {
+  if (myNewInfo && (myNewInfo.blocked !== undefined || myNewInfo.customName !== undefined)) {
     const success = (await db
       .update(contactUser)
       .set({ 
-        ...(myNewInfo.blocked !== null ? { blocked: myNewInfo.blocked } : {}), 
-        ...(myNewInfo.customName !== null ? { customName: myNewInfo.customName } : {})
+        ...(myNewInfo.blocked !== undefined ? { blocked: myNewInfo.blocked } : {}), 
+        ...(myNewInfo.customName !== undefined ? { customName: myNewInfo.customName } : {})
       })
       .where(
         and (
@@ -117,7 +117,7 @@ export async function updateContact(req: Request<IdNumberParams, {}, UpdateConta
       throw new BadRequestError("You messed up");
     }
     
-    if (myNewInfo.blocked !== null) {
+    if (myNewInfo.blocked !== undefined) {
       const [inserted] = await db
         .insert(message)
         .values({
