@@ -1,7 +1,9 @@
 import { ContactContext } from "@/contexts/ContactContext";
-import { colors, globalStyles } from "@/styles/global";
-import { useContext } from "react";
+import { colors } from "@/styles/global";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useContext, useEffect, useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import Animated, { Easing, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 
 
 type Props = {
@@ -26,11 +28,37 @@ export default function ChatMessage({ messageSender, children, sent, transparent
     )
   }
 
+  const rightDistance = useSharedValue(34);
+  const mounted = useRef(false);
+
+  useEffect(() => {
+    if (!mounted.current) {
+      if (sent) {
+        rightDistance.value = 0;
+      }
+      mounted.current = true;
+    }
+    else {
+      rightDistance.value = withTiming(0, {
+        duration: 100,
+        easing: Easing.inOut(Easing.quad)
+      })
+    }
+  }, [sent])
+
   return (
-    <View style={messageSender === 'me' ? styles.myMessageContainer : styles.otherMessageContainer}>
-      <Text style={messageSender === 'me' ? styles.myMessageText : styles.otherMessageText}>
-        {children}
-      </Text>
+    <View style={styles.everythingContainer}>
+      <Animated.View 
+        style={[
+          messageSender === 'me' ? styles.myMessageContainer : styles.otherMessageContainer, 
+          { marginRight: rightDistance }
+        ]}
+      >
+        <Text style={messageSender === 'me' ? styles.myMessageText : styles.otherMessageText}>
+          {children}
+        </Text>
+      </Animated.View>
+      {!sent && <Ionicons name="send" color={colors.bgDark} size={20} style={{ position: 'absolute', right: 8 }} />}
     </View>
   )
 }
@@ -42,14 +70,19 @@ const styleBases =  StyleSheet.create({
     paddingHorizontal: 12,
     margin: 1,
     borderRadius: 12,
-    maxWidth: '80%'
+    maxWidth: '80%',
   },
   messageTextBase: {
-    fontSize: 18
+    fontSize: 18,
   }
 });
 
 const styles = StyleSheet.create({
+  everythingContainer: {
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    gap: 8 
+  },
   myMessageContainer: {
     ...styleBases.messageContainerBase,
     backgroundColor: colors.primary,

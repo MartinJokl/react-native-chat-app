@@ -7,7 +7,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import ChatInput from "./ChatInput";
 import ChatMessages from "./ChatMessages";
 import { ContactContext, ContactIdContext } from "@/contexts/ContactContext";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 import { showNotification } from "@/utils/notifications";
 
 
@@ -61,7 +61,7 @@ export default function ChatContainer() {
     }
 
     function handleMessage(message: ServerWsMessageMessage) { 
-      if (AppState.currentState !== 'active') {
+      if ((Platform.OS === 'android' || Platform.OS === 'ios') && AppState.currentState !== 'active') {
         const title = `${contact?.myInfo.customName || contact?.otherUser.displayname} sent you a message`;
         const maxMessageLengthToShow = 80;
         const body = message.content.length <= maxMessageLengthToShow
