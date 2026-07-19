@@ -5,5 +5,6 @@ export default class UserWebSocket extends WebSocket {
     id: '',
     displayname: ''
   };
+  contactId: number = 0;
   isAlive: boolean = true;
 }

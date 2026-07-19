@@ -62,6 +62,7 @@ export default function handleUpgrades(server: Server) {
     socket.on('error', onSocketError);
     
     const url = new URL(`${process.env.BASE_URL}${request.url}`);
+    const contactId = url.pathname.substring(1);
     const authTicket = url.searchParams.get('authTicket');
     if (!authTicket) {
       handleNotAuthed(socket);
@@ -81,6 +82,7 @@ export default function handleUpgrades(server: Server) {
         displayname: user.displayname
       }
       ws.isAlive = true;
+      ws.contactId = Number(contactId);
       messageWss.emit('connection', ws, request);
     });
   });
