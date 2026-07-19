@@ -2,8 +2,8 @@ import { ContactContext } from "@/contexts/ContactContext";
 import { colors, globalStyles } from "@/styles/global";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useContext, useState } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { KeyboardAvoidingView, StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Props = {
   sendMessage: (content: string) => void;

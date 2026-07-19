@@ -6,7 +6,7 @@ import { authClient } from "@/utils/auth-client";
 import { disableNotifications } from "@/utils/notifications";
 import { Redirect } from "expo-router";
 import { useState } from "react";
-import { TouchableOpacity, Text, View, StyleSheet, Switch } from "react-native";
+import { TouchableOpacity, Text, View, StyleSheet } from "react-native";
 
 export default function Account() {
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);

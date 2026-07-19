@@ -1,7 +1,7 @@
 import { colors } from "@/styles/global";
 import { Stack } from "expo-router";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { onAppLoad as notificationsOnAppLoad, sendPushToken } from "@/utils/notifications";
+import { onAppLoad as notificationsOnAppLoad } from "@/utils/notifications";
 import { useEffect } from "react";
 import useNotificationRedirecter from "@/hooks/notification-redirecter";
 

@@ -1,6 +1,6 @@
-import { colors, globalStyles } from "@/styles/global"
+import { colors } from "@/styles/global"
 import Ionicons from "@expo/vector-icons/Ionicons"
-import { ExternalPathString, RelativePathString, useRouter } from "expo-router"
+import { RelativePathString, useRouter } from "expo-router"
 import { StyleSheet, TouchableOpacity } from "react-native"
 
 

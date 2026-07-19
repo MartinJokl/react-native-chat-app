@@ -2,7 +2,7 @@ import { useFeedbackText } from "@/hooks/useFeedbackText";
 import { colors, globalStyles } from "@/styles/global";
 import { authClient } from "@/utils/auth-client";
 import { validateUsername } from "@/utils/validate";
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 

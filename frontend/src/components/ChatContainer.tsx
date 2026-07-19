@@ -1,7 +1,7 @@
 import { NewMessage } from "@/types/message";
 import { ClientWsMessage, ServerWsContactChangeMessage, ServerWsMessage, ServerWsMessageMessage, ServerWsSentMessage } from "@/types/ws-message";
 import { wsUrl } from "@/utils/base-url";
-import { fetchAuthenticated, queryAuthenticated } from "@/utils/fetch";
+import { fetchAuthenticated } from "@/utils/fetch";
 import { useQueryClient } from "@tanstack/react-query";
 import { useContext, useEffect, useRef, useState } from "react";
 import ChatInput from "./ChatInput";
