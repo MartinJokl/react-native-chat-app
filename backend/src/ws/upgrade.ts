@@ -1,11 +1,9 @@
 import { IncomingMessage, Server } from "http";
-import WebSocket, { WebSocketServer, type RawData } from "ws";
-import { auth } from "../utils/auth.ts";
-import { fromNodeHeaders } from "better-auth/node";
 import UserWebSocket from "../types/ws/user-web-socket.ts";
 import type Stream from "stream";
 import db from "../db/db.ts";
 import { wsAuthTicket } from "../db/schema/schema.ts";
+import { user as userTable } from "../db/schema/auth-schema.ts";
 import { eq, sql } from "drizzle-orm";
 import messageWss from './messages.ts';
 
@@ -20,7 +18,7 @@ function handleNotAuthed(socket: Stream.Duplex) {
   return;
 }
 
-async function authAndGetUserId(request: IncomingMessage, authTicket: string): Promise<string |null> {
+async function authAndGetUser(request: IncomingMessage, authTicket: string): Promise<{ id: string, displayname: string } | null> {
   const response = await db
     .delete(wsAuthTicket)
     .where(
@@ -43,7 +41,19 @@ async function authAndGetUserId(request: IncomingMessage, authTicket: string): P
     return null;
   }
 
-  return ticketInfo.userId;
+  const [user] = await db
+    .select({
+      displayname: userTable.name
+    })
+    .from(userTable)
+    .where(
+      eq(userTable.id, ticketInfo.userId)
+    )
+
+  return {
+    id: ticketInfo.userId,
+    displayname: user.displayname
+  };
 }
 
 export default function handleUpgrades(server: Server) {
@@ -57,8 +67,8 @@ export default function handleUpgrades(server: Server) {
       handleNotAuthed(socket);
       return;
     }
-    const userId = await authAndGetUserId(request, authTicket)
-    if (!userId) {
+    const user = await authAndGetUser(request, authTicket)
+    if (!user) {
       handleNotAuthed(socket);
       return;
     }
@@ -66,7 +76,10 @@ export default function handleUpgrades(server: Server) {
     socket.removeListener('error', onSocketError);
 
     messageWss.handleUpgrade(request, socket, head, (ws: UserWebSocket) => {
-      ws.userId = userId;
+      ws.user = {
+        id: user.id,
+        displayname: user.displayname
+      }
       ws.isAlive = true;
       messageWss.emit('connection', ws, request);
     });

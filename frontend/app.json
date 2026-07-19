@@ -19,7 +19,8 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.martin.chat",
-      "windowSoftInputMode": "adjustPan"
+      "windowSoftInputMode": "adjustPan",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "static",
