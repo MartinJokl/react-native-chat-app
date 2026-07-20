@@ -24,27 +24,31 @@ export default function ChatContainer() {
   const wsRef = useRef<WebSocket | null>(null);
   const currentTempId = useRef<number>(0);
 
-  function sendMessage(content: string) {
-    if (!chatId) return;
-    if (wsRef.current && wsRef.current.OPEN) {
-      currentTempId.current++;
-      const toSend: ClientWsMessage = {
-        type: 'msg',
-        content: content,
-        tempId: currentTempId.current
-      }
-      wsRef.current.send(JSON.stringify(toSend));
-      setNewMessages(newMessages => [
-        ...newMessages,
-        {
-          myMessage: true,
-          content: content,
-          tempId: currentTempId.current,
-          createdAt: new Date(),
-          sent: false
-        }
-      ]);
+  function sendMessage(content: string): boolean {
+    if (!chatId) {
+      return false;
     }
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+      return false;
+    }
+    currentTempId.current++;
+    const toSend: ClientWsMessage = {
+      type: 'msg',
+      content: content,
+      tempId: currentTempId.current
+    }
+    wsRef.current.send(JSON.stringify(toSend));
+    setNewMessages(newMessages => [
+      ...newMessages,
+      {
+        myMessage: true,
+        content: content,
+        tempId: currentTempId.current,
+        createdAt: new Date(),
+        sent: false
+      }
+    ]);
+    return true;
   }
 
   useEffect(() => {
