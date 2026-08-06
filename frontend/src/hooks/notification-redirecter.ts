@@ -10,7 +10,7 @@ export default function useNotificationRedirecter() {
     function redirect(notification: Notifications.Notification) {
       const url = notification.request.content.data?.url;
       if (typeof url === 'string') {
-        router.push(url as RelativePathString);
+        router.replace(url as RelativePathString);
       }
     }
 

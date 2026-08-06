@@ -6,7 +6,7 @@ import { Link, Redirect } from "expo-router";
 import { useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
+import { onAppLoad as notificationsOnAppLoad } from "@/utils/notifications";
 
 export default function RegisterPage() {
   const [username, setUsername] = useState('');
@@ -22,7 +22,7 @@ export default function RegisterPage() {
     return <Redirect href="/" />;
   } 
 
-  async function login() {
+  async function register() {
     const validationMsg = validateAll(username, email, displayname, password, confirmPassword);
     if (validationMsg) {
       showFeedbackText(validationMsg);
@@ -39,6 +39,7 @@ export default function RegisterPage() {
       showFeedbackText(error.message ?? "Login failed");
       return;
     }
+    await notificationsOnAppLoad();
   }
 
   return (
@@ -95,7 +96,7 @@ export default function RegisterPage() {
           secureTextEntry={true}
         />
 
-        <TouchableOpacity style={globalStyles.primaryButton} onPress={login}>
+        <TouchableOpacity style={globalStyles.primaryButton} onPress={register}>
           <Text style={globalStyles.buttonText}>Register</Text>
         </TouchableOpacity>
         <Text style={[globalStyles.feedbackText, {color: feedbackText.color}]}>{feedbackText.text}</Text>

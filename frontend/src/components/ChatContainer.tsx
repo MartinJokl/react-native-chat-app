@@ -124,6 +124,8 @@ export default function ChatContainer() {
       clearTimeout(pingTimeout);
       const { data: { ticket } } = await fetchAuthenticated<{ ticket: string }>("/api/ws-auth-ticket", "POST");
       if (!allowConnect) return;
+      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN)
+        return;
       wsRef.current = new WebSocket(`${wsUrl}/${chatId}?authTicket=${ticket}`);
 
       wsRef.current.onmessage = ({ data }) => {
@@ -141,6 +143,7 @@ export default function ChatContainer() {
       };
 
       wsRef.current.onclose = () => {
+        if (!allowConnect) return;
           setTimeout(() => {
             if (!allowConnect) return;
             connectWebSocket();

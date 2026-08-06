@@ -18,27 +18,34 @@ Notifications.setNotificationHandler({
 export async function onAppLoad() {
   if (Platform.OS !== 'android' && Platform.OS !== 'ios')
     return;
-  if (!getNotificationsEnabled()) 
+  const enabled = await getNotificationsEnabled();
+  if (!enabled)
     return;
 
   const permission = await getPermission();
   if (!permission) {
-    disableNotifications();
+    await disableNotifications();
     return;
   }
 
   const notificationTokenId = await SecureStore.getItemAsync(notificationTokenIdKey);
   if (!notificationTokenId) {
     const response = await sendPushToken();
-    if (response.error) 
+    if (response.error)
       return;
     await SecureStore.setItemAsync(notificationTokenIdKey, response.tokenId);
   }
   else {
     const token = (await Notifications.getDevicePushTokenAsync()).data;
-    await fetchAuthenticated(`/api/notification-token/${notificationTokenId}`, 'PATCH', {
-      token
-    });
+    try {
+      await fetchAuthenticated(
+        `/api/notification-token/${notificationTokenId}`,
+        'PATCH',
+        { token });
+    }
+    catch {
+
+    }
   }
 }
 
@@ -100,6 +107,7 @@ export async function deletePushToken()
   const token = (await Notifications.getDevicePushTokenAsync()).data;
   try {
     const response = await fetchAuthenticated<{ id: number }>(`/api/notification-token/${token}`, 'DELETE');
+    await SecureStore.deleteItemAsync(notificationTokenIdKey);
     return { error: false };
   }
   catch {
@@ -129,7 +137,6 @@ export async function disableNotifications()
   const response = await deletePushToken();
   if (response.error) return response
   await SecureStore.setItemAsync(enableNotificationsKey, 'false');
-  await SecureStore.deleteItemAsync(notificationTokenIdKey);
   return response;
 }
 export async function getNotificationsEnabled(): Promise<boolean> {

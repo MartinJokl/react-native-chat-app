@@ -3,7 +3,7 @@ import EditButton from "@/components/EditButton";
 import NotificationsToggle from "@/components/NotificationsToggle";
 import { colors, globalStyles } from "@/styles/global";
 import { authClient } from "@/utils/auth-client";
-import { disableNotifications } from "@/utils/notifications";
+import { deletePushToken } from "@/utils/notifications";
 import { Redirect } from "expo-router";
 import { useState } from "react";
 import { TouchableOpacity, Text, View, StyleSheet } from "react-native";
@@ -18,12 +18,12 @@ export default function Account() {
   const user = session.user;
 
   async function logout() {
+    await deletePushToken();
     await authClient.signOut();
-    disableNotifications();
   }
   async function deleteAccount() {
+    await deletePushToken();
     await authClient.deleteUser();
-    disableNotifications();
   }
 
   return (

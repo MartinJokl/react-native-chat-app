@@ -5,6 +5,7 @@ import { Link, Redirect } from "expo-router";
 import { useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { onAppLoad as notificationsOnAppLoad } from "@/utils/notifications";
 
 
 export default function LoginPage() {
@@ -19,32 +20,39 @@ export default function LoginPage() {
   } 
 
   async function login() {
+    let success: boolean;
     if (usernameOrEmail.includes("@"))
-      loginEmail();
+      success = await loginEmail();
     else 
-      loginUsername();
+      success = await loginUsername();
+
+    if (success) {
+      await notificationsOnAppLoad();
+    }
   }
 
-  async function loginEmail() {
+  async function loginEmail(): Promise<boolean> {
     const { error } = await authClient.signIn.email({
       email: usernameOrEmail,
       password
     });
     if (error) {
       showFeedbackText(error.message ?? "Login failed");
-      return;
+      return false;
     }
+    return true;
   }
 
-  async function loginUsername() {
+  async function loginUsername(): Promise<boolean> {
     const { error } = await authClient.signIn.username({
       username: usernameOrEmail,
       password
     });
     if (error) {
       showFeedbackText(error.message ?? "Login failed");
-      return;
+      return false;
     }
+    return true;
   }
 
   return (

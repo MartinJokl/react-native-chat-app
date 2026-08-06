@@ -4,7 +4,7 @@ import type { ClientWsMessage, ClientWsMessageMessage, ServerWsMessage } from ".
 import db from "../db/db.ts";
 import { contactUser as contactUserTable, message as messageTable, notificationPushToken as notificationPushTokenTable } from "../db/schema/schema.ts";
 import { and, eq } from "drizzle-orm";
-import sendNotification from "../notifications/android/send.ts";
+import sendNotification from "../notifications/index.ts";
 import updateLastViewed from "../utils/update-last-viewed.ts";
 
 const wss = new WebSocketServer<typeof UserWebSocket>({ noServer: true });
@@ -107,7 +107,8 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
 
   for (const contactUser of contactUsers) {
     if (wsRecievers.includes(contactUser.userId))
-      return;
+      continue;
+
     const title = `${contactUser.customName || senderWs.user.displayname} sent you a message`;
     const maxMessageLengthToShow = 80;
     const body = message.content.length <= maxMessageLengthToShow 
@@ -115,12 +116,8 @@ async function onMessage(message: ClientWsMessageMessage, senderWs: UserWebSocke
       : `${message.content.substring(0, maxMessageLengthToShow - 3)}...`;
     if (contactUser.notification === null) 
       continue;
-    if (contactUser.notification.platform === 'android') {
-      sendNotification(contactUser.notification.token, senderWs.contactId, title, body);
-    }
-    else if (contactUser.notification.platform === 'ios') {
-      
-    }
+    
+    sendNotification(contactUser.notification.platform, contactUser.notification.token, senderWs.contactId, title, body);
   }
 }
 
@@ -136,7 +133,6 @@ wss.on('connection', (ws: UserWebSocket) => {
     else if (message.type === "msg") {
       onMessage(message, ws);
     }
-
   });
 });
 
